@@ -305,6 +305,7 @@ public struct ReceiptEntry: Codable, Sendable, Equatable, Identifiable {
     public var timestamp: Date
     public var deletionCostZH: String
     public var deletionCostEN: String
+    public var trashedPath: String?
 
     public init(
         path: String,
@@ -314,7 +315,8 @@ public struct ReceiptEntry: Codable, Sendable, Equatable, Identifiable {
         bytes: UInt64,
         timestamp: Date,
         deletionCostZH: String,
-        deletionCostEN: String
+        deletionCostEN: String,
+        trashedPath: String? = nil
     ) {
         self.path = path
         self.toolId = toolId
@@ -324,6 +326,7 @@ public struct ReceiptEntry: Codable, Sendable, Equatable, Identifiable {
         self.timestamp = timestamp
         self.deletionCostZH = deletionCostZH
         self.deletionCostEN = deletionCostEN
+        self.trashedPath = trashedPath
     }
 }
 
@@ -336,6 +339,10 @@ public enum CacheLensError: Error, LocalizedError, Equatable {
     case trashFailed(String)
     case classificationStale(String)
     case itemModifiedSinceScan(String)
+    case restoreSourceMissing(String)
+    case restoreDestinationExists(String)
+    case restoreOutsideTrash(String)
+    case restoreFailed(String)
 
     public var errorDescription: String? {
         let en = Locale.preferredLanguages.first?.hasPrefix("en") == true
@@ -366,6 +373,22 @@ public enum CacheLensError: Error, LocalizedError, Equatable {
             return en
                 ? "Cleanup refused: item was modified after the scan; rescan before cleaning: \(path)"
                 : "拒绝清理：目标项在扫描后已被修改，请重新扫描后再清理：\(path)"
+        case .restoreSourceMissing(let path):
+            return en
+                ? "Restore refused: item is no longer in Trash or receipt lacks a Trash path: \(path)"
+                : "拒绝还原：废纸篓中找不到该项目或回执缺少废纸篓路径：\(path)"
+        case .restoreDestinationExists(let path):
+            return en
+                ? "Restore refused: destination already exists (will not overwrite): \(path)"
+                : "拒绝还原：目标路径已存在（不会覆盖）：\(path)"
+        case .restoreOutsideTrash(let path):
+            return en
+                ? "Restore refused: source path is outside Trash: \(path)"
+                : "拒绝还原：源路径不在废纸篓目录内：\(path)"
+        case .restoreFailed(let path):
+            return en
+                ? "Failed to restore item from Trash: \(path)"
+                : "从废纸篓还原失败：\(path)"
         }
     }
 }

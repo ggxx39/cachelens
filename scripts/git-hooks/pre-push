@@ -1,0 +1,31 @@
+#!/bin/bash
+# Pre-push hook: Automatically deploy website to Cloudflare Pages if website/ has changes
+
+while read local_ref local_sha remote_ref remote_sha; do
+  if [[ "$remote_ref" == "refs/heads/main" ]]; then
+    # Check if files under website/ changed between remote and local
+    if [[ "$remote_sha" =~ ^0+$ ]]; then
+      CHANGED=$(git diff --name-only HEAD~1 HEAD -- website/)
+    else
+      CHANGED=$(git diff --name-only "$remote_sha" "$local_sha" -- website/)
+    fi
+
+    if [[ -n "$CHANGED" ]]; then
+      echo "🚀 [pre-push] Detected website changes in push. Verifying and deploying to Cloudflare Pages (getcachelens)..."
+      REPO_ROOT=$(git rev-parse --show-toplevel)
+      (
+        cd "$REPO_ROOT/website" || exit 1
+        PUBLIC_SITE_URL=https://getcachelens.pages.dev npm run verify || exit 1
+        npm run deploy || exit 1
+      )
+      STATUS=$?
+      if [[ $STATUS -ne 0 ]]; then
+        echo "❌ [pre-push] Website verification or deployment failed (code $STATUS). Push aborted."
+        exit $STATUS
+      fi
+      echo "✅ [pre-push] Cloudflare Pages deployment succeeded!"
+    fi
+  fi
+done
+
+exit 0

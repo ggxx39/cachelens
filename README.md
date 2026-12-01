@@ -41,8 +41,16 @@ Generic Mac cleaners treat AI developer directories as disposable junk. In moder
 - **Fail-Closed Stale-Rule Downgrade**: Every `Safe` rule carries `verifiedAgainst` metadata (`verifiedAt` + `layoutMarkers`). If an AI IDE updates and changes its directory layout, CacheLens automatically downgrades the rule to **Review** instead of guessing.
 - **Trash by Default + Local Receipts**: Strictly uses `FileManager.trashItem` (never `rm -rf`). Every cleanup appends a structured JSONL receipt to `~/Library/Application Support/CacheLens/receipts/`.
 - **Process Guard & TOCTOU Preflight**: Refuses cleanup if the owning tool is running, if process state is unknown, or if disk state drifted between scan and clean.
-- **Bundled `cachelens` CLI**: Interactive ANSI-colored space radar when invoked with zero arguments, plus `--json` and `--dry-run` for scripting.
+- **Bundled `cachelens` CLI**: Interactive ANSI-colored space radar when invoked with zero arguments, plus `--json`, `--dry-run`, scan filters, and `restore`.
 - **100% Local & Zero Network**: No `URLSession`, no analytics SDKs, no path telemetry.
+
+### v0.4.0
+
+- **Trash Put-Back**: On the Receipts tab, **Restore** moves a trashed item back to the original path recorded in its receipt. The same action is `cachelens restore --path <ORIGINAL_PATH>`. Restore is fail-closed: it refuses when the owning tool is running or the process state is unknown, when the Trash path is outside `~/.Trash`, when the destination resolves outside your home directory, or when the destination already exists (no overwrite).
+- **Scan Growth Delta**: A full scan writes an offline snapshot to `~/Library/Application Support/CacheLens/last-scan.json`. The next scan shows signed byte changes on Radar cards, Audit rows, and human-readable CLI output (summary, radar, and items). Newly discovered paths are not reported as growth. Filtered CLI scans do not replace this snapshot. `--json` stays a plain scan result.
+- **Audit UX**: Search matches path, tool, type, or deletion cost. Quick filters are **Stale (>30d)** and **Large (≥100 MB)**. Sort is largest first, oldest first, or newest first. Each row can show an `mtime` badge (`yyyy-MM-dd`, days ago). Tool chips scroll horizontally. Radar and Audit show a **Running** badge when the owning tool is open, checked at scan time before any cleanup. Receipts **Export Markdown** copies the local receipt table to the clipboard.
+- **CLI scan filters**: `cachelens scan` accepts `--tool`, `--risk` (`safe|review|protect`), `--min-size` (MB), and `--stale-days`.
+- **Read-only agent skill**: [`docs/skills/cachelens-audit/SKILL.md`](docs/skills/cachelens-audit/SKILL.md) limits agents to `cachelens scan --json` and `cachelens rules verify --json`. It forbids `cachelens clean`, deleting or moving files, and reading credential contents.
 
 <p align="center">
   <img src="docs/design/screenshots/en-audit.png" alt="CacheLens Audit View" width="760" />
@@ -89,11 +97,17 @@ cachelens
 cachelens scan
 cachelens scan --json
 
+# Narrow a scan. Filtered scans do not overwrite last-scan.json.
+cachelens scan --tool cursor --risk review --min-size 100 --stale-days 30
+
 # Dry-run cleanup (verifies process guard, protect list, and layout markers)
 cachelens clean --path "/path/to/cache" --dry-run
 
 # Move a verified item to macOS Trash
 cachelens clean --path "/path/to/cache"
+
+# Put that item back from Trash to its original path
+cachelens restore --path "/path/to/cache"
 
 # Audit bundled Safe rules against your local machine
 cachelens rules verify

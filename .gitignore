@@ -1,7 +1,13 @@
 .DS_Store
 .build/
-.swiftpm/
-dist/
-*.xcodeproj
 /DerivedData/
+.swiftpm/
 xcuserdata/
+.cursor/
+.worktrees/
+node_modules/
+.astro/
+dist/
+.opencode/
+.agents/
+.hallmark/

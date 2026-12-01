@@ -1230,6 +1230,42 @@ struct CacheLensSelfTest {
             return result.items.contains { $0.path.hasSuffix(".credentials.json") }
         }
 
+        // Receipt put-back (trashedPath + TrashCleaner.restore)
+        check("clean records trashedPath and restore puts item back") {
+            let putBackURL = try cleaner.restore(entry: entries[0], allowedTrashRoot: trash)
+            return entries[0].trashedPath == trash.appendingPathComponent("cache.bin").path
+                && putBackURL.path == file.path
+                && FileManager.default.fileExists(atPath: file.path)
+                && !FileManager.default.fileExists(atPath: trash.appendingPathComponent("cache.bin").path)
+        }
+
+        // ScanSnapshotStore roundtrip & delta
+        do {
+            let snapHome = FileManager.default.temporaryDirectory.appendingPathComponent("selftest-snap-\(UUID().uuidString)", isDirectory: true)
+            defer { try? FileManager.default.removeItem(at: snapHome) }
+            let snapStore = ScanSnapshotStore(fileURL: ScanSnapshotStore.defaultURL(home: snapHome))
+            let t0 = Date(timeIntervalSince1970: 1_796_100_000)
+            try snapStore.save(result: result, now: t0)
+            let loadedSnap = try snapStore.load()
+            let delta = loadedSnap.map { ScanSnapshotStore.computeDelta(previous: $0, current: result) }
+            check("scan snapshot roundtrip and zero delta on same result") {
+                loadedSnap?.timestamp == t0
+                    && delta?.bucketDeltas.values.allSatisfy { $0 == 0 } == true
+            }
+        }
+
+        // SystemProcessChecker accurate executable matching
+        check("process checker rejects arg-path false positives and matches genuine executables") {
+            let cursorPats = SystemProcessChecker.patterns["cursor"] ?? []
+            let claudePats = SystemProcessChecker.patterns["claude-code"] ?? []
+            return !SystemProcessChecker.isAnyProcessRunning(patterns: cursorPats, in: "grep cursor /tmp/x")
+                && !SystemProcessChecker.isAnyProcessRunning(patterns: cursorPats, in: "vim /Users/u/cursor-docs/a.md")
+                && SystemProcessChecker.isAnyProcessRunning(patterns: cursorPats, in: "/Applications/Cursor.app/Contents/MacOS/Cursor")
+                && SystemProcessChecker.isAnyProcessRunning(patterns: cursorPats, in: "cursor")
+                && SystemProcessChecker.isAnyProcessRunning(patterns: claudePats, in: "/usr/local/bin/claude")
+                && SystemProcessChecker.isAnyProcessRunning(patterns: claudePats, in: "node /opt/node_modules/@anthropic-ai/claude-code/cli.js")
+        }
+
         if failed > 0 {
             fputs("\(failed) assertion(s) failed\n", stderr)
             exit(1)

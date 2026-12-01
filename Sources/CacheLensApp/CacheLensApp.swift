@@ -43,12 +43,12 @@ struct CacheLensAppMain: App {
             CommandGroup(replacing: .newItem) {
                 Button(L10n.scan) { model.scan() }
                     .keyboardShortcut("r", modifiers: [.command])
-                    .disabled(model.isScanning)
+                    .disabled(model.isScanning || model.isDeleting || model.isRestoring)
             }
             CommandGroup(after: .newItem) {
                 Button(L10n.cleanSelected) { model.confirmClean() }
                     .keyboardShortcut(.delete, modifiers: [.command])
-                    .disabled(model.selectedItems.isEmpty || model.isScanning)
+                    .disabled(model.selectedItems.isEmpty || model.isScanning || model.isDeleting || model.isRestoring)
             }
             CommandMenu(L10n.viewMenu) {
                 ForEach(AppTab.allCases) { item in
@@ -65,14 +65,32 @@ struct CacheLensAppMain: App {
 
 // MARK: - Model
 
+enum AuditSortOrder: String, CaseIterable, Identifiable {
+    case sizeDesc
+    case oldestFirst
+    case newestFirst
+
+    var id: String { rawValue }
+    var title: String {
+        switch self {
+        case .sizeDesc: return L10n.sortSizeDesc
+        case .oldestFirst: return L10n.sortOldestFirst
+        case .newestFirst: return L10n.sortNewestFirst
+        }
+    }
+}
+
 @MainActor
 final class InspectorModel: ObservableObject {
     @Published var buckets: [RadarBucket] = []
     @Published var items: [ScanItem] = []
     @Published var summary: ScanSummary?
+    @Published var scanDelta: ScanDelta?
+    @Published var runningToolIds: Set<String> = []
     @Published var selectedToolId: String?
     @Published var selectedPaths: Set<String> = []
     @Published var receipts: [ReceiptEntry] = []
+    @Published var receiptNotice: String?
     @Published var rulesText: String = ""
     @Published var protectText: String = ""
     @Published var protectNotice: String?
@@ -80,6 +98,10 @@ final class InspectorModel: ObservableObject {
     @Published var errorMessage: String?
     @Published var showConfirm = false
     @Published var riskFilter: RiskLevel? = nil
+    @Published var searchQuery: String = ""
+    @Published var staleOnly: Bool = false
+    @Published var largeOnly: Bool = false
+    @Published var sortOrder: AuditSortOrder = .sizeDesc
     @Published var tab: AppTab = .radar {
         didSet {
             if tab == .trust { loadRules() }
@@ -87,6 +109,7 @@ final class InspectorModel: ObservableObject {
     }
     @Published var isScanning = false
     @Published var isDeleting = false
+    @Published var isRestoring = false
 
     private let homeURL: URL
     private var scanTask: Task<Void, Never>?
@@ -113,10 +136,58 @@ final class InspectorModel: ObservableObject {
     var homePath: String { homeURL.path }
 
     var visibleItems: [ScanItem] {
-        items.filter { item in
+        let query = searchQuery.trimmingCharacters(in: .whitespacesAndNewlines)
+        let staleCutoff = Date().addingTimeInterval(-30 * 86_400)
+        let largeThreshold: UInt64 = 100 * 1024 * 1024
+
+        let filtered = items.filter { item in
             if let selectedToolId, item.toolId != selectedToolId { return false }
             if let riskFilter, item.classification.risk != riskFilter { return false }
+            if staleOnly {
+                guard let mtime = item.mtime, mtime < staleCutoff else { return false }
+            }
+            if largeOnly, item.bytes < largeThreshold { return false }
+            if !query.isEmpty {
+                let matches = item.path.localizedCaseInsensitiveContains(query)
+                    || item.toolId.localizedCaseInsensitiveContains(query)
+                    || item.classification.deletionCostZH.localizedCaseInsensitiveContains(query)
+                    || item.classification.deletionCostEN.localizedCaseInsensitiveContains(query)
+                    || item.classification.type.displayLabel.localizedCaseInsensitiveContains(query)
+                    || item.classification.type.displayLabelZH.localizedCaseInsensitiveContains(query)
+                    || item.classification.type.displayLabelEN.localizedCaseInsensitiveContains(query)
+                if !matches { return false }
+            }
             return true
+        }
+
+        switch sortOrder {
+        case .sizeDesc:
+            return filtered.sorted {
+                if $0.bytes != $1.bytes { return $0.bytes > $1.bytes }
+                return $0.path < $1.path
+            }
+        case .oldestFirst:
+            return filtered.sorted {
+                switch ($0.mtime, $1.mtime) {
+                case let (a?, b?) where a != b: return a < b
+                case (_?, nil): return true
+                case (nil, _?): return false
+                default:
+                    if $0.bytes != $1.bytes { return $0.bytes > $1.bytes }
+                    return $0.path < $1.path
+                }
+            }
+        case .newestFirst:
+            return filtered.sorted {
+                switch ($0.mtime, $1.mtime) {
+                case let (a?, b?) where a != b: return a > b
+                case (_?, nil): return true
+                case (nil, _?): return false
+                default:
+                    if $0.bytes != $1.bytes { return $0.bytes > $1.bytes }
+                    return $0.path < $1.path
+                }
+            }
         }
     }
 
@@ -175,7 +246,7 @@ final class InspectorModel: ObservableObject {
     }
 
     func scan() {
-        guard !isScanning, !isDeleting else { return }
+        guard !isScanning, !isDeleting, !isRestoring else { return }
         scanTask?.cancel()
         isScanning = true
         errorMessage = nil
@@ -185,6 +256,11 @@ final class InspectorModel: ObservableObject {
             do {
                 let catalog = try RuleCatalog.loadBundled()
                 let result = try Scanner(homeURL: home, catalog: catalog).scan()
+                let snapshotStore = ScanSnapshotStore(fileURL: ScanSnapshotStore.defaultURL(home: home))
+                let previousSnapshot = try? snapshotStore.load()
+                let delta = previousSnapshot.map { ScanSnapshotStore.computeDelta(previous: $0, current: result) }
+                try? snapshotStore.save(result: result)
+                let running = SystemProcessChecker().runningToolIds(for: result.buckets.map(\.toolId))
                 let loadedReceipts = try ReceiptStore(
                     directory: ReceiptStore.defaultDirectory(home: home)
                 ).loadAll()
@@ -193,6 +269,8 @@ final class InspectorModel: ObservableObject {
                     self.buckets = result.buckets
                     self.items = result.items
                     self.summary = result.summary
+                    self.scanDelta = delta
+                    self.runningToolIds = running
                     self.selectedPaths = []
                     self.selectedToolId = nil
                     self.receipts = loadedReceipts
@@ -215,19 +293,28 @@ final class InspectorModel: ObservableObject {
         }
     }
 
-    func scanSynchronously() {
-        guard !isScanning, !isDeleting else { return }
+    func scanSynchronously(persistSnapshot: Bool = false) {
+        guard !isScanning, !isDeleting, !isRestoring else { return }
         errorMessage = nil
         status = L10n.scanning
         do {
             let catalog = try RuleCatalog.loadBundled()
             let result = try Scanner(homeURL: homeURL, catalog: catalog).scan()
+            let snapshotStore = ScanSnapshotStore(fileURL: ScanSnapshotStore.defaultURL(home: homeURL))
+            let previousSnapshot = try? snapshotStore.load()
+            let delta = previousSnapshot.map { ScanSnapshotStore.computeDelta(previous: $0, current: result) }
+            if persistSnapshot {
+                try? snapshotStore.save(result: result)
+            }
+            let running = SystemProcessChecker().runningToolIds(for: result.buckets.map(\.toolId))
             let loadedReceipts = try ReceiptStore(
                 directory: ReceiptStore.defaultDirectory(home: homeURL)
             ).loadAll()
             self.buckets = result.buckets
             self.items = result.items
             self.summary = result.summary
+            self.scanDelta = delta
+            self.runningToolIds = running
             self.selectedPaths = []
             self.selectedToolId = nil
             self.receipts = loadedReceipts
@@ -294,11 +381,12 @@ final class InspectorModel: ObservableObject {
     }
 
     func performClean() {
-        guard !isScanning, !isDeleting else { return }
+        guard !isScanning, !isDeleting, !isRestoring else { return }
         isDeleting = true
         showConfirm = false
         status = L10n.deleting
         errorMessage = nil
+        receiptNotice = nil
         let home = homeURL
         let itemsToClean = selectedItems
         Task.detached(priority: .userInitiated) {
@@ -325,6 +413,43 @@ final class InspectorModel: ObservableObject {
                 }
             }
         }
+    }
+
+    func restoreReceipt(_ entry: ReceiptEntry) {
+        guard !isScanning, !isDeleting, !isRestoring else { return }
+        isRestoring = true
+        errorMessage = nil
+        receiptNotice = nil
+        status = L10n.restoring
+        let home = homeURL
+        Task.detached(priority: .userInitiated) {
+            do {
+                let store = ReceiptStore(directory: ReceiptStore.defaultDirectory(home: home))
+                let restoredURL = try TrashCleaner(receipts: store, homeURL: home).restore(entry: entry)
+                await MainActor.run {
+                    let msg = L10n.restoredItem(restoredURL.lastPathComponent)
+                    self.status = msg
+                    self.receiptNotice = msg
+                    self.isRestoring = false
+                    self.scan()
+                }
+            } catch {
+                await MainActor.run {
+                    self.errorMessage = error.localizedDescription
+                    self.status = L10n.restoreFailedStatus
+                    self.isRestoring = false
+                    self.scan()
+                }
+            }
+        }
+    }
+
+    func exportReceiptsMarkdown() {
+        let markdown = ReceiptMarkdown.render(receipts)
+        NSPasteboard.general.clearContents()
+        NSPasteboard.general.setString(markdown, forType: .string)
+        status = L10n.receiptsMarkdownCopied
+        receiptNotice = L10n.receiptsMarkdownCopied
     }
 }
 
@@ -379,7 +504,7 @@ struct ContentView: View {
                 .toolbar {
                     ToolbarItem(placement: .automatic) {
                         HStack(spacing: 8) {
-                            if model.isScanning || model.isDeleting {
+                            if model.isScanning || model.isDeleting || model.isRestoring {
                                 ProgressView()
                                     .controlSize(.small)
                             }
@@ -395,7 +520,7 @@ struct ContentView: View {
                         } label: {
                             Label(L10n.copySummary, systemImage: "doc.on.doc")
                         }
-                        .disabled(model.summary == nil || model.isScanning)
+                        .disabled(model.summary == nil || model.isScanning || model.isRestoring)
                         .help(L10n.copySummary)
                     }
                     if model.tab == .audit {
@@ -405,7 +530,7 @@ struct ContentView: View {
                             } label: {
                                 Label(L10n.cleanSelected, systemImage: "trash")
                             }
-                            .disabled(model.selectedItems.isEmpty || model.isScanning || model.isDeleting)
+                            .disabled(model.selectedItems.isEmpty || model.isScanning || model.isDeleting || model.isRestoring)
                         }
                     }
                     ToolbarItem(placement: .primaryAction) {
@@ -415,7 +540,7 @@ struct ContentView: View {
                             Label(L10n.scan, systemImage: "arrow.clockwise")
                         }
                         .keyboardShortcut("r", modifiers: [.command])
-                        .disabled(model.isScanning || model.isDeleting)
+                        .disabled(model.isScanning || model.isDeleting || model.isRestoring)
                     }
                 }
         }
@@ -793,11 +918,93 @@ struct EmptyState: View {
     }
 }
 
+struct RunningBadge: View {
+    var body: some View {
+        HStack(spacing: 4) {
+            Circle()
+                .fill(Palette.review)
+                .frame(width: 6, height: 6)
+            Text(L10n.runningBadge)
+                .font(.system(size: 10, weight: .semibold))
+        }
+        .foregroundStyle(Palette.color(for: .review))
+        .padding(.horizontal, 7)
+        .padding(.vertical, 2)
+        .background(Palette.soft(for: .review), in: Capsule())
+    }
+}
+
+struct DeltaBadge: View {
+    let deltaBytes: Int64
+
+    private var isPositive: Bool { deltaBytes > 0 }
+    private var label: String {
+        let sign = isPositive ? "+" : "-"
+        return "\(sign)\(ByteFormat.string(deltaBytes.magnitude))"
+    }
+
+    var body: some View {
+        Text(label)
+            .font(AppFont.mono(10, weight: .semibold))
+            .foregroundStyle(isPositive ? Palette.color(for: .review) : Palette.safe)
+            .padding(.horizontal, 7)
+            .padding(.vertical, 2)
+            .background(isPositive ? Palette.soft(for: .review) : Palette.safeSoft, in: Capsule())
+    }
+}
+
+struct WrapLayout: Layout {
+    var horizontalSpacing: CGFloat = 8
+    var verticalSpacing: CGFloat = 6
+
+    func sizeThatFits(proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) -> CGSize {
+        let maxWidth = proposal.width ?? .infinity
+        var x: CGFloat = 0
+        var y: CGFloat = 0
+        var rowHeight: CGFloat = 0
+        var usedWidth: CGFloat = 0
+
+        for subview in subviews {
+            let size = subview.sizeThatFits(.unspecified)
+            if x > 0 && x + size.width > maxWidth {
+                x = 0
+                y += rowHeight + verticalSpacing
+                rowHeight = 0
+            }
+            x += size.width + horizontalSpacing
+            usedWidth = max(usedWidth, x - horizontalSpacing)
+            rowHeight = max(rowHeight, size.height)
+        }
+        return CGSize(width: proposal.width ?? usedWidth, height: y + rowHeight)
+    }
+
+    func placeSubviews(in bounds: CGRect, proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) {
+        var x = bounds.minX
+        var y = bounds.minY
+        var rowHeight: CGFloat = 0
+
+        for subview in subviews {
+            let size = subview.sizeThatFits(.unspecified)
+            if x > bounds.minX && x + size.width > bounds.maxX {
+                x = bounds.minX
+                y += rowHeight + verticalSpacing
+                rowHeight = 0
+            }
+            subview.place(
+                at: CGPoint(x: x, y: y + (rowHeight > 0 ? 0 : 0)),
+                proposal: ProposedViewSize(size)
+            )
+            x += size.width + horizontalSpacing
+            rowHeight = max(rowHeight, size.height)
+        }
+    }
+}
+
 // MARK: - Radar
 
 struct RadarView: View {
     @ObservedObject var model: InspectorModel
-    private var english: Bool { Locale.preferredLanguages.first?.hasPrefix("en") == true }
+    private var english: Bool { L10n.english }
 
     var body: some View {
         if model.buckets.isEmpty {
@@ -812,15 +1019,23 @@ struct RadarView: View {
     }
 
     private func bucketCard(_ bucket: RadarBucket) -> some View {
-        VStack(alignment: .leading, spacing: 10) {
-            HStack(alignment: .firstTextBaseline) {
+        let isRunning = model.runningToolIds.contains(bucket.toolId)
+        let delta = model.scanDelta?.bucketDeltas[bucket.toolId]
+        return VStack(alignment: .leading, spacing: 10) {
+            HStack(alignment: .firstTextBaseline, spacing: 8) {
                 Text(english ? bucket.displayNameEN : bucket.displayNameZH)
                     .font(AppFont.display(16))
                     .foregroundStyle(Palette.ink)
                 Text("· \(bucket.itemCount)")
                     .font(.system(size: 12))
                     .foregroundStyle(Palette.muted)
+                if isRunning {
+                    RunningBadge()
+                }
                 Spacer()
+                if let delta, delta != 0 {
+                    DeltaBadge(deltaBytes: delta)
+                }
                 Text(ByteFormat.string(bucket.totalBytes))
                     .font(AppFont.mono(17))
                     .foregroundStyle(Palette.ink)
@@ -866,15 +1081,48 @@ struct RadarView: View {
 struct AuditView: View {
     @ObservedObject var model: InspectorModel
     var itemLimit: Int? = nil
-    private var english: Bool { Locale.preferredLanguages.first?.hasPrefix("en") == true }
+    private var english: Bool { L10n.english }
     private var shownItems: [ScanItem] {
         if let itemLimit { return Array(model.visibleItems.prefix(itemLimit)) }
         return model.visibleItems
     }
 
+    private static let mtimeFormatter: DateFormatter = {
+        let formatter = DateFormatter()
+        formatter.calendar = Calendar(identifier: .gregorian)
+        formatter.locale = Locale(identifier: "en_US_POSIX")
+        formatter.dateFormat = "yyyy-MM-dd"
+        return formatter
+    }()
+
     var body: some View {
         VStack(alignment: .leading, spacing: 14) {
             VStack(alignment: .leading, spacing: 8) {
+                HStack(spacing: 8) {
+                    Image(systemName: "magnifyingglass")
+                        .font(.system(size: 12))
+                        .foregroundStyle(Palette.muted)
+                    TextField(L10n.searchPlaceholder, text: $model.searchQuery)
+                        .textFieldStyle(.plain)
+                        .font(.system(size: 12))
+                        .foregroundStyle(Palette.ink)
+                    if !model.searchQuery.isEmpty {
+                        Button {
+                            model.searchQuery = ""
+                        } label: {
+                            Image(systemName: "xmark.circle.fill")
+                                .font(.system(size: 12))
+                                .foregroundStyle(Palette.muted)
+                        }
+                        .buttonStyle(.plain)
+                        .help(L10n.clearSearch)
+                    }
+                }
+                .padding(.horizontal, 10)
+                .padding(.vertical, 7)
+                .background(Palette.paperRaised, in: RoundedRectangle(cornerRadius: 8))
+                .overlay(RoundedRectangle(cornerRadius: 8).stroke(Palette.rule, lineWidth: 1))
+
                 HStack(spacing: 8) {
                     filterLabel(L10n.risk)
                     FilterChip(title: L10n.allRisks, selected: model.riskFilter == nil) {
@@ -889,18 +1137,41 @@ struct AuditView: View {
                 }
                 HStack(spacing: 8) {
                     filterLabel(L10n.tool)
-                    FilterChip(title: L10n.allTools, selected: model.selectedToolId == nil) {
-                        model.selectedToolId = nil
-                    }
-                    ForEach(model.buckets) { bucket in
-                        FilterChip(title: english ? bucket.displayNameEN : bucket.displayNameZH,
-                                   selected: model.selectedToolId == bucket.toolId) {
-                            model.selectedToolId = (model.selectedToolId == bucket.toolId) ? nil : bucket.toolId
+                    ScrollView(.horizontal, showsIndicators: false) {
+                        HStack(spacing: 8) {
+                            FilterChip(title: L10n.allTools, selected: model.selectedToolId == nil) {
+                                model.selectedToolId = nil
+                            }
+                            ForEach(model.buckets) { bucket in
+                                FilterChip(title: english ? bucket.displayNameEN : bucket.displayNameZH,
+                                           selected: model.selectedToolId == bucket.toolId) {
+                                    model.selectedToolId = (model.selectedToolId == bucket.toolId) ? nil : bucket.toolId
+                                }
+                            }
                         }
+                        .padding(.vertical, 1)
                     }
-                    Spacer()
                 }
-                HStack {
+                HStack(spacing: 8) {
+                    FilterChip(title: L10n.filterStaleOnly, selected: model.staleOnly) {
+                        model.staleOnly.toggle()
+                    }
+                    FilterChip(title: L10n.filterLargeOnly, selected: model.largeOnly) {
+                        model.largeOnly.toggle()
+                    }
+                    HStack(spacing: 4) {
+                        Text(L10n.sortLabel)
+                            .font(.system(size: 11, weight: .medium))
+                            .foregroundStyle(Palette.muted)
+                        Picker(L10n.sortLabel, selection: $model.sortOrder) {
+                            ForEach(AuditSortOrder.allCases) { order in
+                                Text(order.title).tag(order)
+                            }
+                        }
+                        .labelsHidden()
+                        .pickerStyle(.menu)
+                        .controlSize(.small)
+                    }
                     Spacer()
                     Button {
                         model.toggleVisibleSelection()
@@ -939,6 +1210,8 @@ struct AuditView: View {
     private func itemCard(_ item: ScanItem) -> some View {
         let selectable = item.classification.isSelectable
         let isOn = model.selectedPaths.contains(item.path)
+        let isRunning = model.runningToolIds.contains(item.toolId)
+        let delta = model.scanDelta?.itemDeltas[item.path]
         return HStack(alignment: .top, spacing: 12) {
             Button {
                 model.toggle(item)
@@ -956,11 +1229,14 @@ struct AuditView: View {
                     .foregroundStyle(Palette.ink)
                     .lineLimit(2)
                     .truncationMode(.middle)
-                HStack(spacing: 8) {
+                WrapLayout(horizontalSpacing: 8, verticalSpacing: 4) {
                     RiskPill(risk: item.classification.risk)
                     Text(item.classification.type.displayLabel)
                         .font(.system(size: 11, weight: .medium))
                         .foregroundStyle(Palette.muted)
+                    if isRunning {
+                        RunningBadge()
+                    }
                     if item.classification.mayRecreate {
                         Text(L10n.mayRecreate)
                             .font(.system(size: 10, weight: .semibold))
@@ -981,6 +1257,12 @@ struct AuditView: View {
                     Text(ByteFormat.string(item.bytes))
                         .font(AppFont.mono(12))
                         .foregroundStyle(Palette.ink)
+                    if let delta, delta != 0 {
+                        DeltaBadge(deltaBytes: delta)
+                    }
+                    if let mtime = item.mtime {
+                        mtimeBadge(mtime)
+                    }
                 }
                 Text(english ? item.classification.deletionCostEN : item.classification.deletionCostZH)
                     .font(.system(size: 12))
@@ -1022,6 +1304,22 @@ struct AuditView: View {
         }
     }
 
+    private func mtimeBadge(_ mtime: Date) -> some View {
+        let cal = Calendar.current
+        let daysAgo = max(0, cal.dateComponents([.day], from: cal.startOfDay(for: mtime), to: cal.startOfDay(for: Date())).day ?? 0)
+        let dateText = Self.mtimeFormatter.string(from: mtime)
+        return HStack(spacing: 4) {
+            Image(systemName: "clock")
+                .font(.system(size: 9))
+            Text(L10n.mtimeLabel(dateText, daysAgo: daysAgo))
+                .font(AppFont.mono(10, weight: .regular))
+        }
+        .foregroundStyle(Palette.muted)
+        .padding(.horizontal, 7)
+        .padding(.vertical, 2)
+        .background(Palette.surface, in: Capsule())
+    }
+
     private func honestyBadgeLabel(_ status: VerificationStatus) -> String {
         switch status {
         case .unverified: return L10n.unverifiedRule
@@ -1035,47 +1333,92 @@ struct AuditView: View {
 
 struct ReceiptsView: View {
     @ObservedObject var model: InspectorModel
-    private var english: Bool { Locale.preferredLanguages.first?.hasPrefix("en") == true }
+    private var english: Bool { L10n.english }
 
     var body: some View {
-        if model.receipts.isEmpty {
-            EmptyState(symbol: "doc.text.magnifyingglass", title: L10n.emptyReceiptsTitle, message: L10n.emptyReceiptsBody)
-        } else {
-            LazyVStack(spacing: 10) {
-                ForEach(model.receipts) { entry in
-                    VStack(alignment: .leading, spacing: 6) {
-                        Text(entry.path)
-                            .font(AppFont.mono(12, weight: .medium))
-                            .foregroundStyle(Palette.ink)
-                            .lineLimit(2)
-                            .truncationMode(.middle)
-                        HStack(spacing: 8) {
-                            RiskPill(risk: entry.risk)
-                            Text(entry.timestamp.formatted(date: .abbreviated, time: .shortened))
-                                .font(.system(size: 11))
-                                .foregroundStyle(Palette.muted)
-                            Text(ByteFormat.string(entry.bytes))
-                                .font(AppFont.mono(12))
-                                .foregroundStyle(Palette.ink)
-                        }
-                        Text(english ? entry.deletionCostEN : entry.deletionCostZH)
-                            .font(.system(size: 12))
-                            .foregroundStyle(Palette.muted)
-                    }
-                    .padding(14)
-                    .frame(maxWidth: .infinity, alignment: .leading)
-                    .background(Palette.paperRaised, in: RoundedRectangle(cornerRadius: 12))
-                    .overlay(RoundedRectangle(cornerRadius: 12).stroke(Palette.rule, lineWidth: 1))
-                    .contextMenu {
-                        Button(L10n.revealInFinder) {
-                            NSWorkspace.shared.activateFileViewerSelecting([URL(fileURLWithPath: entry.path)])
-                        }
-                        Button(L10n.copyPath) {
-                            NSPasteboard.general.clearContents()
-                            NSPasteboard.general.setString(entry.path, forType: .string)
-                        }
+        VStack(alignment: .leading, spacing: 12) {
+            HStack(spacing: 10) {
+                Text(L10n.receiptsCount(model.receipts.count))
+                    .font(.system(size: 12, weight: .medium))
+                    .foregroundStyle(Palette.muted)
+                if let notice = model.receiptNotice {
+                    Text(notice)
+                        .font(.system(size: 12, weight: .medium))
+                        .foregroundStyle(Palette.accent)
+                }
+                Spacer()
+                Button {
+                    model.exportReceiptsMarkdown()
+                } label: {
+                    Label(L10n.exportReceiptsMarkdown, systemImage: "doc.on.clipboard")
+                        .font(.system(size: 12, weight: .semibold))
+                }
+                .buttonStyle(GhostButtonStyle())
+                .disabled(model.receipts.isEmpty)
+            }
+
+            if model.receipts.isEmpty {
+                EmptyState(symbol: "doc.text.magnifyingglass", title: L10n.emptyReceiptsTitle, message: L10n.emptyReceiptsBody)
+            } else {
+                LazyVStack(spacing: 10) {
+                    ForEach(Array(model.receipts.reversed())) { entry in
+                        receiptCard(entry)
                     }
                 }
+            }
+        }
+    }
+
+    private func receiptCard(_ entry: ReceiptEntry) -> some View {
+        let canRestore = entry.trashedPath.map { !$0.isEmpty && FileManager.default.fileExists(atPath: $0) } ?? false
+        return HStack(alignment: .top, spacing: 12) {
+            VStack(alignment: .leading, spacing: 6) {
+                Text(entry.path)
+                    .font(AppFont.mono(12, weight: .medium))
+                    .foregroundStyle(Palette.ink)
+                    .lineLimit(2)
+                    .truncationMode(.middle)
+                HStack(spacing: 8) {
+                    RiskPill(risk: entry.risk)
+                    Text(entry.timestamp.formatted(date: .abbreviated, time: .shortened))
+                        .font(.system(size: 11))
+                        .foregroundStyle(Palette.muted)
+                    Text(ByteFormat.string(entry.bytes))
+                        .font(AppFont.mono(12))
+                        .foregroundStyle(Palette.ink)
+                }
+                Text(english ? entry.deletionCostEN : entry.deletionCostZH)
+                    .font(.system(size: 12))
+                    .foregroundStyle(Palette.muted)
+            }
+            Spacer(minLength: 0)
+            if canRestore {
+                Button {
+                    model.restoreReceipt(entry)
+                } label: {
+                    Label(L10n.restoreAction, systemImage: "arrow.uturn.backward")
+                        .font(.system(size: 12, weight: .semibold))
+                }
+                .buttonStyle(GhostButtonStyle())
+                .disabled(model.isScanning || model.isDeleting || model.isRestoring)
+            }
+        }
+        .padding(14)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .background(Palette.paperRaised, in: RoundedRectangle(cornerRadius: 12))
+        .overlay(RoundedRectangle(cornerRadius: 12).stroke(Palette.rule, lineWidth: 1))
+        .contextMenu {
+            if canRestore {
+                Button(L10n.restoreAction) {
+                    model.restoreReceipt(entry)
+                }
+            }
+            Button(L10n.revealInFinder) {
+                NSWorkspace.shared.activateFileViewerSelecting([URL(fileURLWithPath: entry.path)])
+            }
+            Button(L10n.copyPath) {
+                NSPasteboard.general.clearContents()
+                NSPasteboard.general.setString(entry.path, forType: .string)
             }
         }
     }
@@ -1191,10 +1534,14 @@ enum SnapshotRenderer {
         _ = NSApplication.shared
         NSApp.appearance = NSAppearance(named: .aqua)
         MainActor.assumeIsolated {
+            let shotHome = ProcessInfo.processInfo.environment["CACHELENS_SHOT_HOME"]
+                .map { URL(fileURLWithPath: $0, isDirectory: true) }
+                ?? FileManager.default.homeDirectoryForCurrentUser
             for lang in ["en", "zh"] {
                 L10n.overrideLanguage = lang
-                let model = InspectorModel()
-                model.scanSynchronously()
+                AppLocale.overrideIsEnglish = (lang == "en")
+                let model = InspectorModel(homeURL: shotHome)
+                model.scanSynchronously(persistSnapshot: false)
                 model.loadRules()
                 if let first = model.buckets.first { model.selectedToolId = first.toolId }
                 let tabs: [(AppTab, String)] = [(.radar, "radar"), (.audit, "audit"), (.trust, "trust")]
@@ -1224,6 +1571,7 @@ enum SnapshotRenderer {
                 }
             }
             L10n.overrideLanguage = nil
+            AppLocale.overrideIsEnglish = nil
         }
     }
 }

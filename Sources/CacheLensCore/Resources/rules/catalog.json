@@ -29,6 +29,87 @@
           "recoveryEN": "Restore from Trash or reconfigure."
         },
         {
+          "match": "skills/**",
+          "type": "settingsConfig",
+          "risk": "protect",
+          "costZH": "自定义或已安装的 Cursor 技能，删除后需重新编写或安装。",
+          "costEN": "Custom or installed Cursor skills; deleting loses custom workflows.",
+          "recoveryZH": "从废纸篓还原。",
+          "recoveryEN": "Restore from Trash."
+        },
+        {
+          "match": "agents/**",
+          "type": "settingsConfig",
+          "risk": "protect",
+          "costZH": "自定义 Cursor 子代理配置，删除后无法自动恢复。",
+          "costEN": "Custom Cursor subagent configurations; unrecoverable if deleted.",
+          "recoveryZH": "从废纸篓还原。",
+          "recoveryEN": "Restore from Trash."
+        },
+        {
+          "match": "rules/**",
+          "type": "settingsConfig",
+          "risk": "protect",
+          "costZH": "自定义 Cursor 规则文件 (.mdc 等)，删除后项目约束丢失。",
+          "costEN": "Custom Cursor rule files (.mdc etc.); deleting removes workspace/user constraints.",
+          "recoveryZH": "从废纸篓还原。",
+          "recoveryEN": "Restore from Trash."
+        },
+        {
+          "match": "sandbox-policies/**",
+          "type": "settingsConfig",
+          "risk": "protect",
+          "costZH": "Cursor 沙箱安全策略配置，不可在未确认下清理。",
+          "costEN": "Cursor sandbox security policy configurations; protected against cleanup.",
+          "recoveryZH": "从废纸篓还原。",
+          "recoveryEN": "Restore from Trash."
+        },
+        {
+          "match": "argv.json",
+          "type": "settingsConfig",
+          "risk": "protect",
+          "costZH": "会丢失 Cursor 启动参数配置。",
+          "costEN": "Removes Cursor startup argument configuration.",
+          "recoveryZH": "废纸篓还原。",
+          "recoveryEN": "Restore from Trash."
+        },
+        {
+          "match": "**/Preferences",
+          "type": "settingsConfig",
+          "risk": "protect",
+          "costZH": "会丢失 Cursor/Electron 偏好设置。",
+          "costEN": "Removes Cursor/Electron preference settings.",
+          "recoveryZH": "废纸篓还原或重新配置。",
+          "recoveryEN": "Restore from Trash or reconfigure."
+        },
+        {
+          "match": "**/machineid",
+          "type": "authCredentials",
+          "risk": "protect",
+          "costZH": "会丢失本机机器标识，可能影响登录态或遥测绑定。",
+          "costEN": "Removes the local machine id; may affect sign-in or telemetry binding.",
+          "recoveryZH": "废纸篓还原。",
+          "recoveryEN": "Restore from Trash."
+        },
+        {
+          "match": "**/.cursorrules",
+          "type": "settingsConfig",
+          "risk": "protect",
+          "costZH": "Cursor 全局规则文件，删除后影响所有项目的代码规范。",
+          "costEN": "Global Cursor rules file; deleting removes global coding instructions.",
+          "recoveryZH": "从废纸篓还原。",
+          "recoveryEN": "Restore from Trash."
+        },
+        {
+          "match": "cli-config.json",
+          "type": "settingsConfig",
+          "risk": "protect",
+          "costZH": "Cursor CLI 全局配置文件，删除后需重新配置。",
+          "costEN": "Cursor CLI global configuration; reconfiguration required if deleted.",
+          "recoveryZH": "从废纸篓还原。",
+          "recoveryEN": "Restore from Trash."
+        },
+        {
           "match": "**/state.vscdb*",
           "type": "indexesHistory",
           "risk": "review",
@@ -76,206 +157,6 @@
           "recoveryEN": "Restore from Trash."
         },
         {
-          "match": "**/Cache/**",
-          "type": "disposableCache",
-          "risk": "safe",
-          "costZH": "仅丢弃可重建的渲染/网络缓存，可能短暂变慢。",
-          "costEN": "Discards rebuildable renderer/network caches; may slow cold start briefly.",
-          "recoveryZH": "废纸篓还原；或重新打开 Cursor 自动重建。",
-          "recoveryEN": "Restore from Trash, or relaunch Cursor to rebuild.",
-          "mayRecreate": true,
-          "verifiedAgainst": {
-            "verifiedAt": "2026-08-31",
-            "layoutMarkers": [
-              "User",
-              "Cache"
-            ]
-          }
-        },
-        {
-          "match": "**/CachedData/**",
-          "type": "disposableCache",
-          "risk": "safe",
-          "costZH": "丢弃 Cursor 版本缓存，下次启动可能重新下载。",
-          "costEN": "Drops Cursor version caches; next launch may re-download.",
-          "recoveryZH": "废纸篓还原，或让 Cursor 自行补齐。",
-          "recoveryEN": "Restore from Trash, or let Cursor refill.",
-          "mayRecreate": true,
-          "verifiedAgainst": {
-            "verifiedAt": "2026-08-31",
-            "layoutMarkers": [
-              "User",
-              "Cache"
-            ]
-          }
-        },
-        {
-          "match": "**/GPUCache/**",
-          "type": "disposableCache",
-          "risk": "safe",
-          "costZH": "丢弃 GPU 缓存，可能短暂变慢。",
-          "costEN": "Drops GPU cache; may slow briefly.",
-          "recoveryZH": "废纸篓还原。",
-          "recoveryEN": "Restore from Trash.",
-          "verifiedAgainst": {
-            "verifiedAt": "2026-08-31",
-            "layoutMarkers": [
-              "User",
-              "Cache"
-            ]
-          }
-        },
-        {
-          "match": "**/DawnGraphiteCache/**",
-          "type": "disposableCache",
-          "risk": "safe",
-          "costZH": "仅丢弃可重建的渲染/网络缓存，可能短暂变慢。",
-          "costEN": "Discards rebuildable renderer caches; may slow cold start briefly.",
-          "recoveryZH": "废纸篓还原；或重新打开 Cursor 自动重建。",
-          "recoveryEN": "Restore from Trash, or relaunch Cursor to rebuild.",
-          "mayRecreate": true,
-          "verifiedAgainst": {
-            "verifiedAt": "2026-08-31",
-            "layoutMarkers": [
-              "User",
-              "Cache"
-            ]
-          }
-        },
-        {
-          "match": "**/DawnWebGPUCache/**",
-          "type": "disposableCache",
-          "risk": "safe",
-          "costZH": "仅丢弃可重建的渲染/网络缓存，可能短暂变慢。",
-          "costEN": "Discards rebuildable WebGPU caches; may slow cold start briefly.",
-          "recoveryZH": "废纸篓还原；或重新打开 Cursor 自动重建。",
-          "recoveryEN": "Restore from Trash, or relaunch Cursor to rebuild.",
-          "mayRecreate": true,
-          "verifiedAgainst": {
-            "verifiedAt": "2026-08-31",
-            "layoutMarkers": [
-              "User",
-              "Cache"
-            ]
-          }
-        },
-        {
-          "match": "**/Code Cache/**",
-          "type": "disposableCache",
-          "risk": "safe",
-          "costZH": "丢弃代码缓存，可重建。",
-          "costEN": "Drops code cache; rebuildable.",
-          "recoveryZH": "废纸篓还原。",
-          "recoveryEN": "Restore from Trash.",
-          "verifiedAgainst": {
-            "verifiedAt": "2026-08-31",
-            "layoutMarkers": [
-              "User",
-              "Cache"
-            ]
-          }
-        },
-        {
-          "match": "**/CachedProfilesData/**",
-          "type": "disposableCache",
-          "risk": "safe",
-          "costZH": "丢弃可重建的配置缓存，不影响用户设置本体。",
-          "costEN": "Drops rebuildable profile caches; does not remove settings themselves.",
-          "recoveryZH": "废纸篓还原，或让 Cursor 自行补齐。",
-          "recoveryEN": "Restore from Trash, or let Cursor refill.",
-          "mayRecreate": true,
-          "verifiedAgainst": {
-            "verifiedAt": "2026-08-31",
-            "layoutMarkers": [
-              "User",
-              "Cache"
-            ]
-          }
-        },
-        {
-          "match": "**/Crashpad/**",
-          "type": "logs",
-          "risk": "safe",
-          "costZH": "丢失崩溃转储与诊断附件。",
-          "costEN": "Crash dumps and diagnostic attachments are lost.",
-          "recoveryZH": "废纸篓还原。",
-          "recoveryEN": "Restore from Trash.",
-          "verifiedAgainst": {
-            "verifiedAt": "2026-08-31",
-            "layoutMarkers": [
-              "User",
-              "Cache"
-            ]
-          }
-        },
-        {
-          "match": "**/process-monitor/**",
-          "type": "logs",
-          "risk": "safe",
-          "costZH": "丢失进程监控诊断数据，可重建。",
-          "costEN": "Process-monitor diagnostics are lost; rebuildable.",
-          "recoveryZH": "废纸篓还原。",
-          "recoveryEN": "Restore from Trash.",
-          "verifiedAgainst": {
-            "verifiedAt": "2026-08-31",
-            "layoutMarkers": [
-              "User",
-              "Cache"
-            ]
-          }
-        },
-        {
-          "match": "**/DIPS*",
-          "type": "disposableCache",
-          "risk": "safe",
-          "costZH": "丢弃可重建的跟踪防护存储，通常不影响用户内容。",
-          "costEN": "Drops rebuildable tracking-prevention storage; usually not user content.",
-          "recoveryZH": "废纸篓还原。",
-          "recoveryEN": "Restore from Trash.",
-          "verifiedAgainst": {
-            "verifiedAt": "2026-08-31",
-            "layoutMarkers": [
-              "User",
-              "Cache"
-            ]
-          }
-        },
-        {
-          "match": "**/logs/**",
-          "type": "logs",
-          "risk": "safe",
-          "costZH": "丢失诊断日志。",
-          "costEN": "Diagnostic logs are lost.",
-          "recoveryZH": "废纸篓还原。",
-          "recoveryEN": "Restore from Trash.",
-          "verifiedAgainst": {
-            "verifiedAt": "2026-08-31",
-            "layoutMarkers": [
-              "User",
-              "Cache"
-            ]
-          }
-        },
-        {
-          "match": "**/plugins/cache/**",
-          "type": "disposableCache",
-          "risk": "safe",
-          "costZH": "丢弃插件缓存，可重建。",
-          "costEN": "Drops plugin caches; rebuildable.",
-          "recoveryZH": "废纸篓还原。",
-          "recoveryEN": "Restore from Trash.",
-          "mayRecreate": true,
-          "verifiedAgainst": {
-            "verifiedAt": "2026-08-31",
-            "layoutMarkers": [
-              "User",
-              "Cache",
-              "plugins",
-              "projects"
-            ]
-          }
-        },
-        {
           "match": "projects/**",
           "type": "indexesHistory",
           "risk": "review",
@@ -294,57 +175,12 @@
           "recoveryEN": "Restore from Trash."
         },
         {
-          "match": "skills/**",
-          "type": "settingsConfig",
-          "risk": "review",
-          "costZH": "自定义或已安装的 Cursor 技能，删除后需重新配置。",
-          "costEN": "Custom or installed Cursor skills; reconfiguration required if deleted.",
-          "recoveryZH": "从废纸篓还原。",
-          "recoveryEN": "Restore from Trash."
-        },
-        {
           "match": "skills-cursor/**",
           "type": "settingsConfig",
           "risk": "review",
           "costZH": "Cursor 内置与同步技能集，删除后需重新同步。",
           "costEN": "Cursor skills bundle; re-sync required if deleted.",
           "recoveryZH": "从废纸篓还原。",
-          "recoveryEN": "Restore from Trash."
-        },
-        {
-          "match": "agents/**",
-          "type": "settingsConfig",
-          "risk": "review",
-          "costZH": "自定义 Agent 配置，删除后需重新配置。",
-          "costEN": "Custom agent configurations; reconfiguration required if deleted.",
-          "recoveryZH": "从废纸篓还原。",
-          "recoveryEN": "Restore from Trash."
-        },
-        {
-          "match": "rules/**",
-          "type": "settingsConfig",
-          "risk": "review",
-          "costZH": "自定义规则文件 (.mdc 等)。",
-          "costEN": "Custom rule files (.mdc etc).",
-          "recoveryZH": "从废纸篓还原。",
-          "recoveryEN": "Restore from Trash."
-        },
-        {
-          "match": "sandbox-policies/**",
-          "type": "settingsConfig",
-          "risk": "review",
-          "costZH": "沙箱安全策略配置。",
-          "costEN": "Sandbox security policy configurations.",
-          "recoveryZH": "从废纸篓还原。",
-          "recoveryEN": "Restore from Trash."
-        },
-        {
-          "match": "argv.json",
-          "type": "settingsConfig",
-          "risk": "protect",
-          "costZH": "会丢失 Cursor 启动参数配置。",
-          "costEN": "Removes Cursor startup argument configuration.",
-          "recoveryZH": "废纸篓还原。",
           "recoveryEN": "Restore from Trash."
         },
         {
@@ -384,24 +220,6 @@
           "recoveryEN": "Restore from Trash."
         },
         {
-          "match": "**/Preferences",
-          "type": "settingsConfig",
-          "risk": "protect",
-          "costZH": "会丢失 Cursor/Electron 偏好设置。",
-          "costEN": "Removes Cursor/Electron preference settings.",
-          "recoveryZH": "废纸篓还原或重新配置。",
-          "recoveryEN": "Restore from Trash or reconfigure."
-        },
-        {
-          "match": "**/machineid",
-          "type": "authCredentials",
-          "risk": "protect",
-          "costZH": "会丢失本机机器标识，可能影响登录态或遥测绑定。",
-          "costEN": "Removes the local machine id; may affect sign-in or telemetry binding.",
-          "recoveryZH": "废纸篓还原。",
-          "recoveryEN": "Restore from Trash."
-        },
-        {
           "match": "**/Backups*",
           "type": "unknown",
           "risk": "review",
@@ -409,6 +227,272 @@
           "costEN": "May contain workspace backups; confirm before deleting.",
           "recoveryZH": "废纸篓还原。",
           "recoveryEN": "Restore from Trash."
+        },
+        {
+          "match": "**/Local Storage*",
+          "type": "indexesHistory",
+          "risk": "review",
+          "costZH": "可能含本地 Web 存储，误删或影响功能。",
+          "costEN": "May contain local web storage; deletion can affect features.",
+          "recoveryZH": "废纸篓还原。",
+          "recoveryEN": "Restore from Trash."
+        },
+        {
+          "match": "chats/**",
+          "type": "indexesHistory",
+          "risk": "review",
+          "costZH": "Cursor Agent/CLI 本地对话记录（可能占数百 MB），删除后历史会话不可恢复。",
+          "costEN": "Cursor Agent/CLI local chat transcripts (can reach hundreds of MB); unrecoverable if deleted.",
+          "recoveryZH": "从废纸篓还原；按会话确认后再清理。",
+          "recoveryEN": "Restore from Trash; review sessions before deleting."
+        },
+        {
+          "match": "extensions/**",
+          "type": "settingsConfig",
+          "risk": "review",
+          "costZH": "Cursor 已安装扩展目录，删除后需重新安装扩展。",
+          "costEN": "Installed Cursor extensions; reinstallation required if deleted.",
+          "recoveryZH": "从废纸篓还原或重新安装扩展。",
+          "recoveryEN": "Restore from Trash or reinstall extensions."
+        },
+        {
+          "match": "AgentStores/**",
+          "type": "indexesHistory",
+          "risk": "review",
+          "costZH": "Cursor Agent 本地状态存储，删除可能丢失会话上下文。",
+          "costEN": "Cursor Agent local state store; deleting may drop agent context.",
+          "recoveryZH": "从废纸篓还原。",
+          "recoveryEN": "Restore from Trash."
+        },
+        {
+          "match": "agent-harness/**",
+          "type": "indexesHistory",
+          "risk": "review",
+          "costZH": "Cursor Agent 运行环境与工具状态，删除后下次启动需重建。",
+          "costEN": "Cursor Agent harness runtime state; rebuilt on next launch if deleted.",
+          "recoveryZH": "从废纸篓还原或重启 Cursor。",
+          "recoveryEN": "Restore from Trash or relaunch Cursor.",
+          "mayRecreate": true
+        },
+        {
+          "match": "molten/**",
+          "type": "disposableCache",
+          "risk": "review",
+          "costZH": "Cursor 内置组件运行数据，请确认后再删。",
+          "costEN": "Cursor internal component runtime data; review before deleting.",
+          "recoveryZH": "从废纸篓还原。",
+          "recoveryEN": "Restore from Trash.",
+          "mayRecreate": true
+        },
+        {
+          "match": "update-supervisor/**",
+          "type": "disposableCache",
+          "risk": "review",
+          "costZH": "Cursor 更新监督器临时目录，请确认后再删。",
+          "costEN": "Cursor update-supervisor runtime files; review before deleting.",
+          "recoveryZH": "从废纸篓还原。",
+          "recoveryEN": "Restore from Trash.",
+          "mayRecreate": true
+        },
+        {
+          "match": "**/Cache/**",
+          "type": "disposableCache",
+          "risk": "safe",
+          "costZH": "仅丢弃可重建的渲染/网络缓存，可能短暂变慢。",
+          "costEN": "Discards rebuildable renderer/network caches; may slow cold start briefly.",
+          "recoveryZH": "废纸篓还原；或重新打开 Cursor 自动重建。",
+          "recoveryEN": "Restore from Trash, or relaunch Cursor to rebuild.",
+          "mayRecreate": true,
+          "verifiedAgainst": {
+            "verifiedAt": "2026-12-01",
+            "layoutMarkers": [
+              "User",
+              "Cache"
+            ]
+          }
+        },
+        {
+          "match": "**/CachedData/**",
+          "type": "disposableCache",
+          "risk": "safe",
+          "costZH": "丢弃 Cursor 版本缓存，下次启动可能重新下载。",
+          "costEN": "Drops Cursor version caches; next launch may re-download.",
+          "recoveryZH": "废纸篓还原，或让 Cursor 自行补齐。",
+          "recoveryEN": "Restore from Trash, or let Cursor refill.",
+          "mayRecreate": true,
+          "verifiedAgainst": {
+            "verifiedAt": "2026-12-01",
+            "layoutMarkers": [
+              "User",
+              "Cache"
+            ]
+          }
+        },
+        {
+          "match": "**/GPUCache/**",
+          "type": "disposableCache",
+          "risk": "safe",
+          "costZH": "丢弃 GPU 缓存，可能短暂变慢。",
+          "costEN": "Drops GPU cache; may slow briefly.",
+          "recoveryZH": "废纸篓还原。",
+          "recoveryEN": "Restore from Trash.",
+          "verifiedAgainst": {
+            "verifiedAt": "2026-12-01",
+            "layoutMarkers": [
+              "User",
+              "Cache"
+            ]
+          }
+        },
+        {
+          "match": "**/DawnGraphiteCache/**",
+          "type": "disposableCache",
+          "risk": "safe",
+          "costZH": "仅丢弃可重建的渲染/网络缓存，可能短暂变慢。",
+          "costEN": "Discards rebuildable renderer caches; may slow cold start briefly.",
+          "recoveryZH": "废纸篓还原；或重新打开 Cursor 自动重建。",
+          "recoveryEN": "Restore from Trash, or relaunch Cursor to rebuild.",
+          "mayRecreate": true,
+          "verifiedAgainst": {
+            "verifiedAt": "2026-12-01",
+            "layoutMarkers": [
+              "User",
+              "Cache"
+            ]
+          }
+        },
+        {
+          "match": "**/DawnWebGPUCache/**",
+          "type": "disposableCache",
+          "risk": "safe",
+          "costZH": "仅丢弃可重建的渲染/网络缓存，可能短暂变慢。",
+          "costEN": "Discards rebuildable WebGPU caches; may slow cold start briefly.",
+          "recoveryZH": "废纸篓还原；或重新打开 Cursor 自动重建。",
+          "recoveryEN": "Restore from Trash, or relaunch Cursor to rebuild.",
+          "mayRecreate": true,
+          "verifiedAgainst": {
+            "verifiedAt": "2026-12-01",
+            "layoutMarkers": [
+              "User",
+              "Cache"
+            ]
+          }
+        },
+        {
+          "match": "**/Code Cache/**",
+          "type": "disposableCache",
+          "risk": "safe",
+          "costZH": "丢弃代码缓存，可重建。",
+          "costEN": "Drops code cache; rebuildable.",
+          "recoveryZH": "废纸篓还原。",
+          "recoveryEN": "Restore from Trash.",
+          "verifiedAgainst": {
+            "verifiedAt": "2026-12-01",
+            "layoutMarkers": [
+              "User",
+              "Cache"
+            ]
+          }
+        },
+        {
+          "match": "**/CachedProfilesData/**",
+          "type": "disposableCache",
+          "risk": "safe",
+          "costZH": "丢弃可重建的配置缓存，不影响用户设置本体。",
+          "costEN": "Drops rebuildable profile caches; does not remove settings themselves.",
+          "recoveryZH": "废纸篓还原，或让 Cursor 自行补齐。",
+          "recoveryEN": "Restore from Trash, or let Cursor refill.",
+          "mayRecreate": true,
+          "verifiedAgainst": {
+            "verifiedAt": "2026-12-01",
+            "layoutMarkers": [
+              "User",
+              "Cache"
+            ]
+          }
+        },
+        {
+          "match": "**/Crashpad/**",
+          "type": "logs",
+          "risk": "safe",
+          "costZH": "丢失崩溃转储与诊断附件。",
+          "costEN": "Crash dumps and diagnostic attachments are lost.",
+          "recoveryZH": "废纸篓还原。",
+          "recoveryEN": "Restore from Trash.",
+          "verifiedAgainst": {
+            "verifiedAt": "2026-12-01",
+            "layoutMarkers": [
+              "User",
+              "Cache"
+            ]
+          }
+        },
+        {
+          "match": "**/process-monitor/**",
+          "type": "logs",
+          "risk": "safe",
+          "costZH": "丢失进程监控诊断数据，可重建。",
+          "costEN": "Process-monitor diagnostics are lost; rebuildable.",
+          "recoveryZH": "废纸篓还原。",
+          "recoveryEN": "Restore from Trash.",
+          "verifiedAgainst": {
+            "verifiedAt": "2026-12-01",
+            "layoutMarkers": [
+              "User",
+              "Cache"
+            ]
+          }
+        },
+        {
+          "match": "**/DIPS*",
+          "type": "disposableCache",
+          "risk": "safe",
+          "costZH": "丢弃可重建的跟踪防护存储，通常不影响用户内容。",
+          "costEN": "Drops rebuildable tracking-prevention storage; usually not user content.",
+          "recoveryZH": "废纸篓还原。",
+          "recoveryEN": "Restore from Trash.",
+          "verifiedAgainst": {
+            "verifiedAt": "2026-12-01",
+            "layoutMarkers": [
+              "User",
+              "Cache"
+            ]
+          }
+        },
+        {
+          "match": "**/logs/**",
+          "type": "logs",
+          "risk": "safe",
+          "costZH": "丢失诊断日志。",
+          "costEN": "Diagnostic logs are lost.",
+          "recoveryZH": "废纸篓还原。",
+          "recoveryEN": "Restore from Trash.",
+          "verifiedAgainst": {
+            "verifiedAt": "2026-12-01",
+            "layoutMarkers": [
+              "User",
+              "Cache"
+            ]
+          }
+        },
+        {
+          "match": "**/plugins/cache/**",
+          "type": "disposableCache",
+          "risk": "safe",
+          "costZH": "丢弃插件缓存，可重建。",
+          "costEN": "Drops plugin caches; rebuildable.",
+          "recoveryZH": "废纸篓还原。",
+          "recoveryEN": "Restore from Trash.",
+          "mayRecreate": true,
+          "verifiedAgainst": {
+            "verifiedAt": "2026-12-01",
+            "layoutMarkers": [
+              "User",
+              "Cache",
+              "plugins",
+              "projects"
+            ]
+          }
         },
         {
           "match": "**/sentry*",
@@ -419,7 +503,7 @@
           "recoveryZH": "废纸篓还原。",
           "recoveryEN": "Restore from Trash.",
           "verifiedAgainst": {
-            "verifiedAt": "2026-08-31",
+            "verifiedAt": "2026-12-01",
             "layoutMarkers": [
               "User",
               "Cache"
@@ -435,7 +519,7 @@
           "recoveryZH": "废纸篓还原。",
           "recoveryEN": "Restore from Trash.",
           "verifiedAgainst": {
-            "verifiedAt": "2026-08-31",
+            "verifiedAt": "2026-12-01",
             "layoutMarkers": [
               "User",
               "Cache"
@@ -451,7 +535,7 @@
           "recoveryZH": "废纸篓还原。",
           "recoveryEN": "Restore from Trash.",
           "verifiedAgainst": {
-            "verifiedAt": "2026-08-31",
+            "verifiedAt": "2026-12-01",
             "layoutMarkers": [
               "User",
               "Cache"
@@ -467,7 +551,7 @@
           "recoveryZH": "废纸篓还原。",
           "recoveryEN": "Restore from Trash.",
           "verifiedAgainst": {
-            "verifiedAt": "2026-08-31",
+            "verifiedAt": "2026-12-01",
             "layoutMarkers": [
               "User",
               "Cache"
@@ -483,7 +567,7 @@
           "recoveryZH": "废纸篓还原。",
           "recoveryEN": "Restore from Trash.",
           "verifiedAgainst": {
-            "verifiedAt": "2026-08-31",
+            "verifiedAt": "2026-12-01",
             "layoutMarkers": [
               "User",
               "Cache"
@@ -499,7 +583,7 @@
           "recoveryZH": "废纸篓还原。",
           "recoveryEN": "Restore from Trash.",
           "verifiedAgainst": {
-            "verifiedAt": "2026-08-31",
+            "verifiedAt": "2026-12-01",
             "layoutMarkers": [
               "User",
               "Cache"
@@ -515,7 +599,7 @@
           "recoveryZH": "废纸篓还原。",
           "recoveryEN": "Restore from Trash.",
           "verifiedAgainst": {
-            "verifiedAt": "2026-08-31",
+            "verifiedAt": "2026-12-01",
             "layoutMarkers": [
               "User",
               "Cache"
@@ -531,21 +615,12 @@
           "recoveryZH": "废纸篓还原。",
           "recoveryEN": "Restore from Trash.",
           "verifiedAgainst": {
-            "verifiedAt": "2026-08-31",
+            "verifiedAt": "2026-12-01",
             "layoutMarkers": [
               "User",
               "Cache"
             ]
           }
-        },
-        {
-          "match": "**/Local Storage*",
-          "type": "indexesHistory",
-          "risk": "review",
-          "costZH": "可能含本地 Web 存储，误删或影响功能。",
-          "costEN": "May contain local web storage; deletion can affect features.",
-          "recoveryZH": "废纸篓还原。",
-          "recoveryEN": "Restore from Trash."
         },
         {
           "match": "**/Network Persistent State*",
@@ -556,7 +631,7 @@
           "recoveryZH": "废纸篓还原。",
           "recoveryEN": "Restore from Trash.",
           "verifiedAgainst": {
-            "verifiedAt": "2026-08-31",
+            "verifiedAt": "2026-12-01",
             "layoutMarkers": [
               "User",
               "Cache"
@@ -572,7 +647,7 @@
           "recoveryZH": "废纸篓还原。",
           "recoveryEN": "Restore from Trash.",
           "verifiedAgainst": {
-            "verifiedAt": "2026-08-31",
+            "verifiedAt": "2026-12-01",
             "layoutMarkers": [
               "User",
               "Cache"
@@ -588,7 +663,7 @@
           "recoveryZH": "废纸篓还原。",
           "recoveryEN": "Restore from Trash.",
           "verifiedAgainst": {
-            "verifiedAt": "2026-08-31",
+            "verifiedAt": "2026-12-01",
             "layoutMarkers": [
               "User",
               "Cache"
@@ -604,12 +679,21 @@
           "recoveryZH": "废纸篓还原。",
           "recoveryEN": "Restore from Trash.",
           "verifiedAgainst": {
-            "verifiedAt": "2026-08-31",
+            "verifiedAt": "2026-12-01",
             "layoutMarkers": [
               "User",
               "Cache"
             ]
           }
+        },
+        {
+          "match": "plugins",
+          "type": "settingsConfig",
+          "risk": "review",
+          "costZH": "Cursor 插件与仓库缓存目录（含可重建的 plugins/cache 与已拉取插件仓库）。",
+          "costEN": "Cursor plugins directory (includes rebuildable plugins/cache and synced plugin repos).",
+          "recoveryZH": "从废纸篓还原；优先仅清理 plugins/cache。",
+          "recoveryEN": "Restore from Trash; prefer cleaning plugins/cache only."
         },
         {
           "match": "**/*.sock",
@@ -621,7 +705,7 @@
           "recoveryEN": "Restore from Trash, or relaunch Cursor.",
           "mayRecreate": true,
           "verifiedAgainst": {
-            "verifiedAt": "2026-08-31",
+            "verifiedAt": "2026-12-01",
             "layoutMarkers": [
               "User",
               "Cache"
@@ -685,24 +769,6 @@
           "recoveryEN": "Restore from Trash."
         },
         {
-          "match": "**/local-agent-mode-sessions/**",
-          "type": "indexesHistory",
-          "risk": "review",
-          "costZH": "本地 Agent 模式会话历史记录，删除后不可恢复。",
-          "costEN": "Local Agent mode session history; unrecoverable if deleted.",
-          "recoveryZH": "从废纸篓还原。",
-          "recoveryEN": "Restore from Trash."
-        },
-        {
-          "match": "**/plugins/**",
-          "type": "disposableCache",
-          "risk": "review",
-          "costZH": "已安装的 Claude 插件，删除后需重新安装。",
-          "costEN": "Installed Claude plugins; re-installation required.",
-          "recoveryZH": "从废纸篓还原。",
-          "recoveryEN": "Restore from Trash."
-        },
-        {
           "match": "**/.credentials*",
           "type": "authCredentials",
           "risk": "protect",
@@ -739,73 +805,67 @@
           "recoveryEN": "Restore from Trash."
         },
         {
-          "match": "**/Cache/**",
-          "type": "disposableCache",
-          "risk": "safe",
-          "costZH": "丢弃可重建缓存。",
-          "costEN": "Discards rebuildable caches.",
-          "recoveryZH": "废纸篓还原或重新运行 CLI。",
-          "recoveryEN": "Restore from Trash or rerun the CLI.",
-          "mayRecreate": true,
-          "verifiedAgainst": {
-            "verifiedAt": "2026-08-31",
-            "layoutMarkers": [
-              "Cache",
-              "projects",
-              "settings.json"
-            ]
-          }
+          "match": "**/skills/**",
+          "type": "settingsConfig",
+          "risk": "protect",
+          "costZH": "自定义或已安装的 Claude Code 技能，删除后需重新安装或编写。",
+          "costEN": "Custom or installed Claude Code skills; deleting removes skill workflows.",
+          "recoveryZH": "废纸篓还原。",
+          "recoveryEN": "Restore from Trash."
         },
         {
-          "match": "**/GPUCache/**",
-          "type": "disposableCache",
-          "risk": "safe",
-          "costZH": "丢弃 GPU 缓存，可重建。",
-          "costEN": "Drops GPU cache; rebuildable.",
+          "match": "**/hooks/**",
+          "type": "settingsConfig",
+          "risk": "protect",
+          "costZH": "本地 Claude Code hook 脚本，删除后自动化安全/工作流钩子将失效。",
+          "costEN": "Local Claude Code hook scripts; deleting breaks custom automation hooks.",
           "recoveryZH": "废纸篓还原。",
-          "recoveryEN": "Restore from Trash.",
-          "verifiedAgainst": {
-            "verifiedAt": "2026-08-31",
-            "layoutMarkers": [
-              "Cache",
-              "projects",
-              "settings.json"
-            ]
-          }
+          "recoveryEN": "Restore from Trash."
         },
         {
-          "match": "**/Code Cache/**",
-          "type": "disposableCache",
-          "risk": "safe",
-          "costZH": "丢弃代码编译缓存，可重建。",
-          "costEN": "Drops code cache; rebuildable.",
-          "recoveryZH": "废纸篓还原。",
-          "recoveryEN": "Restore from Trash.",
-          "verifiedAgainst": {
-            "verifiedAt": "2026-08-31",
-            "layoutMarkers": [
-              "Cache",
-              "projects",
-              "settings.json"
-            ]
-          }
+          "match": "**/CLAUDE.md",
+          "type": "settingsConfig",
+          "risk": "protect",
+          "costZH": "Claude Code 全局用户指令文件 (CLAUDE.md)，删除后丢失个人工作流规范。",
+          "costEN": "Claude Code global user instructions (CLAUDE.md); deleting loses personal conventions.",
+          "recoveryZH": "从废纸篓还原。",
+          "recoveryEN": "Restore from Trash."
         },
         {
-          "match": "**/Crashpad/**",
-          "type": "logs",
-          "risk": "safe",
-          "costZH": "丢失崩溃转储与诊断附件。",
-          "costEN": "Crash dumps and diagnostic attachments are lost.",
-          "recoveryZH": "废纸篓还原。",
-          "recoveryEN": "Restore from Trash.",
-          "verifiedAgainst": {
-            "verifiedAt": "2026-08-31",
-            "layoutMarkers": [
-              "Cache",
-              "projects",
-              "settings.json"
-            ]
-          }
+          "match": "**/rules/**",
+          "type": "settingsConfig",
+          "risk": "protect",
+          "costZH": "Claude Code 自定义规则目录，删除后丢失持久行为规则。",
+          "costEN": "Claude Code custom rules directory; deleting loses persistent behavioral rules.",
+          "recoveryZH": "从废纸篓还原。",
+          "recoveryEN": "Restore from Trash."
+        },
+        {
+          "match": "**/claude_desktop_config.json",
+          "type": "settingsConfig",
+          "risk": "protect",
+          "costZH": "Claude Desktop MCP 服务器与桌面端核心配置，删除后需重新配置 MCP。",
+          "costEN": "Claude Desktop MCP servers and core config; deleting removes MCP server definitions.",
+          "recoveryZH": "从废纸篓还原或重新配置。",
+          "recoveryEN": "Restore from Trash or reconfigure."
+        },
+        {
+          "match": "**/local-agent-mode-sessions/**",
+          "type": "indexesHistory",
+          "risk": "review",
+          "costZH": "本地 Agent 模式会话历史记录，删除后不可恢复。",
+          "costEN": "Local Agent mode session history; unrecoverable if deleted.",
+          "recoveryZH": "从废纸篓还原。",
+          "recoveryEN": "Restore from Trash."
+        },
+        {
+          "match": "**/plugins/**",
+          "type": "disposableCache",
+          "risk": "review",
+          "costZH": "已安装的 Claude 插件，删除后需重新安装。",
+          "costEN": "Installed Claude plugins; re-installation required.",
+          "recoveryZH": "从废纸篓还原。",
+          "recoveryEN": "Restore from Trash."
         },
         {
           "match": "**/transcripts/**",
@@ -813,24 +873,6 @@
           "risk": "review",
           "costZH": "删除后 Claude Code 会话记录可能无法恢复。",
           "costEN": "Claude Code session transcripts may become unrecoverable.",
-          "recoveryZH": "废纸篓还原。",
-          "recoveryEN": "Restore from Trash."
-        },
-        {
-          "match": "**/skills/**",
-          "type": "unknown",
-          "risk": "review",
-          "costZH": "可能包含自定义技能文件，删除后需重新安装或配置。",
-          "costEN": "May contain custom skill files; deletion may require reinstalling them.",
-          "recoveryZH": "废纸篓还原。",
-          "recoveryEN": "Restore from Trash."
-        },
-        {
-          "match": "**/hooks/**",
-          "type": "unknown",
-          "risk": "review",
-          "costZH": "可能包含本地 hook 脚本，删除后自动化行为会丢失。",
-          "costEN": "May contain local hook scripts; automation behavior will be lost.",
           "recoveryZH": "废纸篓还原。",
           "recoveryEN": "Restore from Trash."
         },
@@ -889,6 +931,141 @@
           "recoveryEN": "Restore from Trash."
         },
         {
+          "match": "**/claude-code-sessions/**",
+          "type": "indexesHistory",
+          "risk": "review",
+          "costZH": "Claude Desktop 内嵌 Claude Code 会话历史，删除后无法恢复。",
+          "costEN": "Claude Desktop embedded Claude Code session history; unrecoverable if deleted.",
+          "recoveryZH": "从废纸篓还原。",
+          "recoveryEN": "Restore from Trash."
+        },
+        {
+          "match": "**/sessions/**",
+          "type": "indexesHistory",
+          "risk": "review",
+          "costZH": "Claude Code 会话状态目录，删除后正在进行或历史会话状态可能丢失。",
+          "costEN": "Claude Code session state directory; deleting can drop session state.",
+          "recoveryZH": "从废纸篓还原。",
+          "recoveryEN": "Restore from Trash."
+        },
+        {
+          "match": "**/session-env/**",
+          "type": "indexesHistory",
+          "risk": "review",
+          "costZH": "Claude Code 会话环境变量快照目录，删除前请确认无依赖会话。",
+          "costEN": "Claude Code session environment snapshots; confirm no active session depends on them.",
+          "recoveryZH": "从废纸篓还原。",
+          "recoveryEN": "Restore from Trash."
+        },
+        {
+          "match": "**/backups/**",
+          "type": "settingsConfig",
+          "risk": "review",
+          "costZH": "Claude Code 配置自动备份（如 .claude.json 备份），可用于误改配置后回退。",
+          "costEN": "Claude Code automatic config backups (e.g. .claude.json backups); useful for recovery.",
+          "recoveryZH": "从废纸篓还原。",
+          "recoveryEN": "Restore from Trash."
+        },
+        {
+          "match": "**/vm_bundles/**",
+          "type": "disposableCache",
+          "risk": "review",
+          "costZH": "Claude Desktop Cowork Linux 虚拟机镜像包（通常超过 20 GB）。删除可释放大量空间，但下次启用 Cowork 时会重新下载/构建；请先退出 Claude Desktop。",
+          "costEN": "Claude Desktop Cowork Linux VM disk bundle (often 20+ GB). Deleting frees major space, and Cowork re-downloads/rebuilds it on next use; quit Claude Desktop first.",
+          "recoveryZH": "从废纸篓还原，或重新开启 Cowork 让其重建。",
+          "recoveryEN": "Restore from Trash, or reopen Cowork to rebuild.",
+          "mayRecreate": true
+        },
+        {
+          "match": "**/claude-code-vm/**",
+          "type": "disposableCache",
+          "risk": "review",
+          "costZH": "Claude Code 沙箱虚拟机运行时状态，删除后下次启动会重新生成。",
+          "costEN": "Claude Code sandbox VM runtime state; recreated on next launch if deleted.",
+          "recoveryZH": "从废纸篓还原或重新启动。",
+          "recoveryEN": "Restore from Trash or relaunch.",
+          "mayRecreate": true
+        },
+        {
+          "match": "**/claude-code/**",
+          "type": "disposableCache",
+          "risk": "review",
+          "costZH": "Claude Desktop 托管的内嵌 Claude Code CLI 版本二进制目录，删除后按需重新下载。",
+          "costEN": "Claude Desktop managed embedded Claude Code CLI binaries; re-downloaded on demand.",
+          "recoveryZH": "从废纸篓还原或让桌面端自动重新下载。",
+          "recoveryEN": "Restore from Trash or let Claude Desktop redownload.",
+          "mayRecreate": true
+        },
+        {
+          "match": "**/Cache/**",
+          "type": "disposableCache",
+          "risk": "safe",
+          "costZH": "丢弃可重建缓存。",
+          "costEN": "Discards rebuildable caches.",
+          "recoveryZH": "废纸篓还原或重新运行 CLI。",
+          "recoveryEN": "Restore from Trash or rerun the CLI.",
+          "mayRecreate": true,
+          "verifiedAgainst": {
+            "verifiedAt": "2026-12-01",
+            "layoutMarkers": [
+              "Cache",
+              "projects",
+              "settings.json"
+            ]
+          }
+        },
+        {
+          "match": "**/GPUCache/**",
+          "type": "disposableCache",
+          "risk": "safe",
+          "costZH": "丢弃 GPU 缓存，可重建。",
+          "costEN": "Drops GPU cache; rebuildable.",
+          "recoveryZH": "废纸篓还原。",
+          "recoveryEN": "Restore from Trash.",
+          "verifiedAgainst": {
+            "verifiedAt": "2026-12-01",
+            "layoutMarkers": [
+              "Cache",
+              "projects",
+              "settings.json"
+            ]
+          }
+        },
+        {
+          "match": "**/Code Cache/**",
+          "type": "disposableCache",
+          "risk": "safe",
+          "costZH": "丢弃代码编译缓存，可重建。",
+          "costEN": "Drops code cache; rebuildable.",
+          "recoveryZH": "废纸篓还原。",
+          "recoveryEN": "Restore from Trash.",
+          "verifiedAgainst": {
+            "verifiedAt": "2026-12-01",
+            "layoutMarkers": [
+              "Cache",
+              "projects",
+              "settings.json"
+            ]
+          }
+        },
+        {
+          "match": "**/Crashpad/**",
+          "type": "logs",
+          "risk": "safe",
+          "costZH": "丢失崩溃转储与诊断附件。",
+          "costEN": "Crash dumps and diagnostic attachments are lost.",
+          "recoveryZH": "废纸篓还原。",
+          "recoveryEN": "Restore from Trash.",
+          "verifiedAgainst": {
+            "verifiedAt": "2026-12-01",
+            "layoutMarkers": [
+              "Cache",
+              "projects",
+              "settings.json"
+            ]
+          }
+        },
+        {
           "match": "**/*",
           "type": "unknown",
           "risk": "review",
@@ -926,121 +1103,6 @@
         }
       ],
       "patterns": [
-        {
-          "match": "codex-primary-runtime/**",
-          "type": "disposableCache",
-          "risk": "safe",
-          "costZH": "丢弃已缓存的 Codex 执行沙箱主运行环境，下次按需重新提取。",
-          "costEN": "Drops cached Codex primary runtime environment; extracted on demand.",
-          "recoveryZH": "废纸篓还原。",
-          "recoveryEN": "Restore from Trash.",
-          "mayRecreate": true,
-          "verifiedAgainst": {
-            "verifiedAt": "2026-08-31",
-            "layoutMarkers": [
-              "log",
-              "logs",
-              "cache",
-              "tmp",
-              "sessions",
-              "Default",
-              "codex-primary-runtime"
-            ]
-          }
-        },
-        {
-          "match": "codex-runtime-*/**",
-          "type": "disposableCache",
-          "risk": "safe",
-          "costZH": "丢弃已缓存的 Codex 执行沙箱运行环境，下次按需重新提取。",
-          "costEN": "Drops cached Codex runtime environments; extracted on demand.",
-          "recoveryZH": "废纸篓还原。",
-          "recoveryEN": "Restore from Trash.",
-          "mayRecreate": true,
-          "verifiedAgainst": {
-            "verifiedAt": "2026-08-31",
-            "layoutMarkers": [
-              "log",
-              "logs",
-              "cache",
-              "tmp",
-              "sessions",
-              "Default",
-              "codex-primary-runtime"
-            ]
-          }
-        },
-        {
-          "match": "plugins/**",
-          "type": "disposableCache",
-          "risk": "review",
-          "costZH": "已安装的 Codex 插件与依赖，删除后需重新拉取。",
-          "costEN": "Installed Codex plugins and dependencies; re-download required.",
-          "recoveryZH": "从废纸篓还原。",
-          "recoveryEN": "Restore from Trash."
-        },
-        {
-          "match": "**/WidevineCdm/**",
-          "type": "disposableCache",
-          "risk": "safe",
-          "costZH": "丢弃 Widevine CDM 组件缓存，可自动更新。",
-          "costEN": "Drops Widevine CDM component cache.",
-          "recoveryZH": "废纸篓还原。",
-          "recoveryEN": "Restore from Trash.",
-          "verifiedAgainst": {
-            "verifiedAt": "2026-08-31",
-            "layoutMarkers": [
-              "log",
-              "logs",
-              "cache",
-              "tmp",
-              "sessions",
-              "Default"
-            ]
-          }
-        },
-        {
-          "match": "**/BrowserMetrics*",
-          "type": "logs",
-          "risk": "safe",
-          "costZH": "丢弃浏览器指标度量文件。",
-          "costEN": "Drops browser metrics spare file.",
-          "recoveryZH": "废纸篓还原。",
-          "recoveryEN": "Restore from Trash.",
-          "verifiedAgainst": {
-            "verifiedAt": "2026-08-31",
-            "layoutMarkers": [
-              "log",
-              "logs",
-              "cache",
-              "tmp",
-              "sessions",
-              "Default"
-            ]
-          }
-        },
-        {
-          "match": "codex-runtime-*",
-          "type": "disposableCache",
-          "risk": "safe",
-          "costZH": "丢弃已缓存的 Codex 执行沙箱运行环境，下次按需重新提取。",
-          "costEN": "Drops cached Codex runtime environments; extracted on demand.",
-          "recoveryZH": "废纸篓还原。",
-          "recoveryEN": "Restore from Trash.",
-          "mayRecreate": true,
-          "verifiedAgainst": {
-            "verifiedAt": "2026-08-31",
-            "layoutMarkers": [
-              "log",
-              "logs",
-              "cache",
-              "tmp",
-              "sessions",
-              "Default",
-              "codex-primary-runtime"
-            ]
-          }
-        },
         {
           "match": "**/auth.json",
           "type": "authCredentials",
@@ -1114,6 +1176,211 @@
           "recoveryEN": "Restore from Trash."
         },
         {
+          "match": "**/AGENTS.md",
+          "type": "settingsConfig",
+          "risk": "protect",
+          "costZH": "Codex 全局指令文件 (AGENTS.md)，删除后丢失个人 Agent 行为规范。",
+          "costEN": "Codex global instructions (AGENTS.md); deleting loses personal agent guidelines.",
+          "recoveryZH": "从废纸篓还原。",
+          "recoveryEN": "Restore from Trash."
+        },
+        {
+          "match": "**/skills/**",
+          "type": "settingsConfig",
+          "risk": "protect",
+          "costZH": "自定义或已安装的 Codex 技能，删除后需重新安装或配置。",
+          "costEN": "Custom or installed Codex skills; reconfiguration required if deleted.",
+          "recoveryZH": "从废纸篓还原。",
+          "recoveryEN": "Restore from Trash."
+        },
+        {
+          "match": "**/rules/**",
+          "type": "settingsConfig",
+          "risk": "protect",
+          "costZH": "Codex 执行策略与规则文件，删除后安全授权规则丢失。",
+          "costEN": "Codex execution policy and rule files; deleting loses custom rule constraints.",
+          "recoveryZH": "从废纸篓还原。",
+          "recoveryEN": "Restore from Trash."
+        },
+        {
+          "match": "**/hooks.json",
+          "type": "settingsConfig",
+          "risk": "protect",
+          "costZH": "Codex 钩子配置，删除后自动化钩子将失效。",
+          "costEN": "Codex hooks configuration; deleting disables configured hooks.",
+          "recoveryZH": "从废纸篓还原。",
+          "recoveryEN": "Restore from Trash."
+        },
+        {
+          "match": "**/memories/**",
+          "type": "indexesHistory",
+          "risk": "protect",
+          "costZH": "Codex 本地记忆状态目录，删除后长期上下文不可恢复。",
+          "costEN": "Codex local memory state; unrecoverable if deleted.",
+          "recoveryZH": "从废纸篓还原。",
+          "recoveryEN": "Restore from Trash."
+        },
+        {
+          "match": "**/session_index.jsonl*",
+          "type": "indexesHistory",
+          "risk": "protect",
+          "costZH": "Codex 会话索引文件，删除后影响会话检索与恢复。",
+          "costEN": "Codex session index file; deleting disrupts session lookup and recovery.",
+          "recoveryZH": "从废纸篓还原。",
+          "recoveryEN": "Restore from Trash."
+        },
+        {
+          "match": "plugins/**",
+          "type": "disposableCache",
+          "risk": "review",
+          "costZH": "已安装的 Codex 插件与依赖，删除后需重新拉取。",
+          "costEN": "Installed Codex plugins and dependencies; re-download required.",
+          "recoveryZH": "从废纸篓还原。",
+          "recoveryEN": "Restore from Trash."
+        },
+        {
+          "match": "**/shell_snapshots/**",
+          "type": "indexesHistory",
+          "risk": "review",
+          "costZH": "Codex shell 环境快照，用于会话复现；删除前请确认无依赖会话。",
+          "costEN": "Codex shell environment snapshots used for session reproducibility; review before deleting.",
+          "recoveryZH": "从废纸篓还原。",
+          "recoveryEN": "Restore from Trash."
+        },
+        {
+          "match": "**/computer-use/**",
+          "type": "indexesHistory",
+          "risk": "review",
+          "costZH": "Codex Computer Use 运行时与本地会话数据，删除前请确认。",
+          "costEN": "Codex Computer Use runtime and session state; review before deleting.",
+          "recoveryZH": "从废纸篓还原。",
+          "recoveryEN": "Restore from Trash."
+        },
+        {
+          "match": "**/codex-browser-app/**",
+          "type": "indexesHistory",
+          "risk": "review",
+          "costZH": "Codex 内置浏览器配置文件与状态，删除后需重新登录或重建。",
+          "costEN": "Codex embedded browser profile and state; review before deleting.",
+          "recoveryZH": "从废纸篓还原。",
+          "recoveryEN": "Restore from Trash."
+        },
+        {
+          "match": "Default",
+          "type": "indexesHistory",
+          "risk": "review",
+          "costZH": "Codex Electron/浏览器配置档案根目录（内含 Cache、Partitions、或 Login Data 等），请展开核对后再清理。",
+          "costEN": "Codex Electron/browser profile directory (contains Cache, Partitions, or Login Data); review contents before deleting.",
+          "recoveryZH": "从废纸篓还原。",
+          "recoveryEN": "Restore from Trash."
+        },
+        {
+          "match": "codex-primary-runtime/**",
+          "type": "disposableCache",
+          "risk": "safe",
+          "costZH": "丢弃已缓存的 Codex 执行沙箱主运行环境，下次按需重新提取。",
+          "costEN": "Drops cached Codex primary runtime environment; extracted on demand.",
+          "recoveryZH": "废纸篓还原。",
+          "recoveryEN": "Restore from Trash.",
+          "mayRecreate": true,
+          "verifiedAgainst": {
+            "verifiedAt": "2026-12-01",
+            "layoutMarkers": [
+              "log",
+              "logs",
+              "cache",
+              "tmp",
+              "sessions",
+              "Default",
+              "codex-primary-runtime"
+            ]
+          }
+        },
+        {
+          "match": "codex-runtime-*/**",
+          "type": "disposableCache",
+          "risk": "safe",
+          "costZH": "丢弃已缓存的 Codex 执行沙箱运行环境，下次按需重新提取。",
+          "costEN": "Drops cached Codex runtime environments; extracted on demand.",
+          "recoveryZH": "废纸篓还原。",
+          "recoveryEN": "Restore from Trash.",
+          "mayRecreate": true,
+          "verifiedAgainst": {
+            "verifiedAt": "2026-12-01",
+            "layoutMarkers": [
+              "log",
+              "logs",
+              "cache",
+              "tmp",
+              "sessions",
+              "Default",
+              "codex-primary-runtime"
+            ]
+          }
+        },
+        {
+          "match": "**/WidevineCdm/**",
+          "type": "disposableCache",
+          "risk": "safe",
+          "costZH": "丢弃 Widevine CDM 组件缓存，可自动更新。",
+          "costEN": "Drops Widevine CDM component cache.",
+          "recoveryZH": "废纸篓还原。",
+          "recoveryEN": "Restore from Trash.",
+          "verifiedAgainst": {
+            "verifiedAt": "2026-12-01",
+            "layoutMarkers": [
+              "log",
+              "logs",
+              "cache",
+              "tmp",
+              "sessions",
+              "Default"
+            ]
+          }
+        },
+        {
+          "match": "**/BrowserMetrics*",
+          "type": "logs",
+          "risk": "safe",
+          "costZH": "丢弃浏览器指标度量文件。",
+          "costEN": "Drops browser metrics spare file.",
+          "recoveryZH": "废纸篓还原。",
+          "recoveryEN": "Restore from Trash.",
+          "verifiedAgainst": {
+            "verifiedAt": "2026-12-01",
+            "layoutMarkers": [
+              "log",
+              "logs",
+              "cache",
+              "tmp",
+              "sessions",
+              "Default"
+            ]
+          }
+        },
+        {
+          "match": "codex-runtime-*",
+          "type": "disposableCache",
+          "risk": "safe",
+          "costZH": "丢弃已缓存的 Codex 执行沙箱运行环境，下次按需重新提取。",
+          "costEN": "Drops cached Codex runtime environments; extracted on demand.",
+          "recoveryZH": "废纸篓还原。",
+          "recoveryEN": "Restore from Trash.",
+          "mayRecreate": true,
+          "verifiedAgainst": {
+            "verifiedAt": "2026-12-01",
+            "layoutMarkers": [
+              "log",
+              "logs",
+              "cache",
+              "tmp",
+              "sessions",
+              "Default",
+              "codex-primary-runtime"
+            ]
+          }
+        },
+        {
           "match": "**/log/**",
           "type": "logs",
           "risk": "safe",
@@ -1122,7 +1389,7 @@
           "recoveryZH": "废纸篓还原。",
           "recoveryEN": "Restore from Trash.",
           "verifiedAgainst": {
-            "verifiedAt": "2026-08-31",
+            "verifiedAt": "2026-12-01",
             "layoutMarkers": [
               "log",
               "logs",
@@ -1145,7 +1412,7 @@
           "recoveryZH": "废纸篓还原。",
           "recoveryEN": "Restore from Trash.",
           "verifiedAgainst": {
-            "verifiedAt": "2026-08-31",
+            "verifiedAt": "2026-12-01",
             "layoutMarkers": [
               "log",
               "logs",
@@ -1169,7 +1436,7 @@
           "recoveryEN": "Restore from Trash or rerun the CLI.",
           "mayRecreate": true,
           "verifiedAgainst": {
-            "verifiedAt": "2026-08-31",
+            "verifiedAt": "2026-12-01",
             "layoutMarkers": [
               "log",
               "logs",
@@ -1192,7 +1459,7 @@
           "recoveryZH": "废纸篓还原。",
           "recoveryEN": "Restore from Trash.",
           "verifiedAgainst": {
-            "verifiedAt": "2026-08-31",
+            "verifiedAt": "2026-12-01",
             "layoutMarkers": [
               "log",
               "logs",
@@ -1216,7 +1483,7 @@
           "recoveryEN": "Restore from Trash.",
           "mayRecreate": true,
           "verifiedAgainst": {
-            "verifiedAt": "2026-08-31",
+            "verifiedAt": "2026-12-01",
             "layoutMarkers": [
               "log",
               "logs",
@@ -1239,7 +1506,7 @@
           "recoveryZH": "废纸篓还原。",
           "recoveryEN": "Restore from Trash.",
           "verifiedAgainst": {
-            "verifiedAt": "2026-08-31",
+            "verifiedAt": "2026-12-01",
             "layoutMarkers": [
               "log",
               "logs",
@@ -1262,7 +1529,7 @@
           "recoveryZH": "废纸篓还原。",
           "recoveryEN": "Restore from Trash.",
           "verifiedAgainst": {
-            "verifiedAt": "2026-08-31",
+            "verifiedAt": "2026-12-01",
             "layoutMarkers": [
               "log",
               "logs",
@@ -1286,7 +1553,7 @@
           "recoveryEN": "Restore from Trash.",
           "mayRecreate": true,
           "verifiedAgainst": {
-            "verifiedAt": "2026-08-31",
+            "verifiedAt": "2026-12-01",
             "layoutMarkers": [
               "log",
               "logs",
@@ -1309,7 +1576,7 @@
           "recoveryZH": "废纸篓还原。",
           "recoveryEN": "Restore from Trash.",
           "verifiedAgainst": {
-            "verifiedAt": "2026-08-31",
+            "verifiedAt": "2026-12-01",
             "layoutMarkers": [
               "log",
               "logs",
@@ -1332,7 +1599,7 @@
           "recoveryZH": "废纸篓还原。",
           "recoveryEN": "Restore from Trash.",
           "verifiedAgainst": {
-            "verifiedAt": "2026-08-31",
+            "verifiedAt": "2026-12-01",
             "layoutMarkers": [
               "log",
               "logs",
@@ -1355,7 +1622,7 @@
           "recoveryZH": "废纸篓还原。",
           "recoveryEN": "Restore from Trash.",
           "verifiedAgainst": {
-            "verifiedAt": "2026-08-31",
+            "verifiedAt": "2026-12-01",
             "layoutMarkers": [
               "log",
               "logs",
@@ -1392,15 +1659,6 @@
       ],
       "patterns": [
         {
-          "match": "**/models/**",
-          "type": "modelWeights",
-          "risk": "review",
-          "costZH": "删除模型需重新下载（可能数十到数百 GB）。",
-          "costEN": "Models must be re-downloaded (tens to hundreds of GB).",
-          "recoveryZH": "废纸篓还原，或重新 pull 模型。",
-          "recoveryEN": "Restore from Trash or re-pull the model."
-        },
-        {
           "match": "**/config.json",
           "type": "settingsConfig",
           "risk": "protect",
@@ -1408,6 +1666,15 @@
           "costEN": "Removes Ollama configuration.",
           "recoveryZH": "废纸篓还原。",
           "recoveryEN": "Restore from Trash."
+        },
+        {
+          "match": "**/models/**",
+          "type": "modelWeights",
+          "risk": "review",
+          "costZH": "删除模型需重新下载（可能数十到数百 GB）。",
+          "costEN": "Models must be re-downloaded (tens to hundreds of GB).",
+          "recoveryZH": "废纸篓还原，或重新 pull 模型。",
+          "recoveryEN": "Restore from Trash or re-pull the model."
         },
         {
           "match": "**/*",
@@ -1507,43 +1774,6 @@
       ],
       "patterns": [
         {
-          "match": "index",
-          "type": "indexesHistory",
-          "risk": "review",
-          "costZH": "删除 Continue 索引根目录；重新索引会回填。",
-          "costEN": "Removes Continue index root; re-indexing refills disk.",
-          "recoveryZH": "废纸篓还原，或让 Continue 重新索引（可能回填）。",
-          "recoveryEN": "Restore from Trash, or let Continue re-index (may recreate).",
-          "mayRecreate": true
-        },
-        {
-          "match": "sessions",
-          "type": "indexesHistory",
-          "risk": "review",
-          "costZH": "删除后 Continue 会话列表与聊天记录可能无法恢复。",
-          "costEN": "Continue session list and chat history may become unrecoverable.",
-          "recoveryZH": "废纸篓还原；优先在 Continue 内清理会话。",
-          "recoveryEN": "Restore from Trash; prefer Continue's in-app session cleanup."
-        },
-        {
-          "match": "logs",
-          "type": "logs",
-          "risk": "safe",
-          "costZH": "丢弃 Continue 日志，可重建。",
-          "costEN": "Drops Continue logs; rebuildable.",
-          "recoveryZH": "废纸篓还原或重新运行后再生。",
-          "recoveryEN": "Restore from Trash, or relaunch to refill.",
-          "mayRecreate": true,
-          "verifiedAgainst": {
-            "verifiedAt": "2026-08-11",
-            "layoutMarkers": [
-              "logs",
-              "index",
-              ".utils"
-            ]
-          }
-        },
-        {
           "match": "**/config.yaml",
           "type": "settingsConfig",
           "risk": "protect",
@@ -1580,6 +1810,52 @@
           "recoveryEN": "Restore from Trash, otherwise re-enter secrets."
         },
         {
+          "match": "**/skills/**",
+          "type": "settingsConfig",
+          "risk": "protect",
+          "costZH": "自定义或已安装的 Continue 技能，删除后需重新安装或配置。",
+          "costEN": "Custom or installed Continue skills; reinstallation required if deleted.",
+          "recoveryZH": "从废纸篓还原。",
+          "recoveryEN": "Restore from Trash."
+        },
+        {
+          "match": "**/rules/**",
+          "type": "settingsConfig",
+          "risk": "protect",
+          "costZH": "Continue 自定义规则目录，删除后规则约束丢失。",
+          "costEN": "Continue custom rules directory; deleting removes rule constraints.",
+          "recoveryZH": "从废纸篓还原。",
+          "recoveryEN": "Restore from Trash."
+        },
+        {
+          "match": "**/assistants/**",
+          "type": "settingsConfig",
+          "risk": "protect",
+          "costZH": "Continue 自定义助手配置文件，删除后需重建。",
+          "costEN": "Continue custom assistant definitions; recreation required if deleted.",
+          "recoveryZH": "从废纸篓还原。",
+          "recoveryEN": "Restore from Trash."
+        },
+        {
+          "match": "index",
+          "type": "indexesHistory",
+          "risk": "review",
+          "costZH": "删除 Continue 索引根目录；重新索引会回填。",
+          "costEN": "Removes Continue index root; re-indexing refills disk.",
+          "recoveryZH": "废纸篓还原，或让 Continue 重新索引（可能回填）。",
+          "recoveryEN": "Restore from Trash, or let Continue re-index (may recreate).",
+          "mayRecreate": true
+        },
+        {
+          "match": "sessions",
+          "type": "indexesHistory",
+          "risk": "review",
+          "costZH": "删除后 Continue 会话列表与聊天记录可能无法恢复。",
+          "costEN": "Continue session list and chat history may become unrecoverable.",
+          "recoveryZH": "废纸篓还原；优先在 Continue 内清理会话。",
+          "recoveryEN": "Restore from Trash; prefer Continue's in-app session cleanup."
+        },
+        {
           "match": "**/sessions/**",
           "type": "indexesHistory",
           "risk": "review",
@@ -1609,6 +1885,33 @@
           "mayRecreate": true
         },
         {
+          "match": "**/dev_data/**",
+          "type": "indexesHistory",
+          "risk": "review",
+          "costZH": "可能丢失 Continue 本地开发/反馈遥测数据文件。",
+          "costEN": "May remove Continue local dev/feedback data files.",
+          "recoveryZH": "废纸篓还原。",
+          "recoveryEN": "Restore from Trash."
+        },
+        {
+          "match": "logs",
+          "type": "logs",
+          "risk": "safe",
+          "costZH": "丢弃 Continue 日志，可重建。",
+          "costEN": "Drops Continue logs; rebuildable.",
+          "recoveryZH": "废纸篓还原或重新运行后再生。",
+          "recoveryEN": "Restore from Trash, or relaunch to refill.",
+          "mayRecreate": true,
+          "verifiedAgainst": {
+            "verifiedAt": "2026-12-01",
+            "layoutMarkers": [
+              "logs",
+              "index",
+              ".utils"
+            ]
+          }
+        },
+        {
           "match": "**/logs/**",
           "type": "logs",
           "risk": "safe",
@@ -1618,7 +1921,7 @@
           "recoveryEN": "Restore from Trash, or relaunch to refill.",
           "mayRecreate": true,
           "verifiedAgainst": {
-            "verifiedAt": "2026-08-11",
+            "verifiedAt": "2026-12-01",
             "layoutMarkers": [
               "logs",
               "index",
@@ -1636,22 +1939,13 @@
           "recoveryEN": "Restore from Trash, or let Continue redownload utils.",
           "mayRecreate": true,
           "verifiedAgainst": {
-            "verifiedAt": "2026-08-11",
+            "verifiedAt": "2026-12-01",
             "layoutMarkers": [
               "logs",
               "index",
               ".utils"
             ]
           }
-        },
-        {
-          "match": "**/dev_data/**",
-          "type": "indexesHistory",
-          "risk": "review",
-          "costZH": "可能丢失 Continue 本地开发/反馈遥测数据文件。",
-          "costEN": "May remove Continue local dev/feedback data files.",
-          "recoveryZH": "废纸篓还原。",
-          "recoveryEN": "Restore from Trash."
         },
         {
           "match": "**/*",
@@ -1688,6 +1982,42 @@
       ],
       "patterns": [
         {
+          "match": "**/.clinerules*",
+          "type": "settingsConfig",
+          "risk": "protect",
+          "costZH": "Cline 全局规则配置，删除后行为规则丢失。",
+          "costEN": "Cline global rules configuration; deleting removes rule constraints.",
+          "recoveryZH": "从废纸篓还原。",
+          "recoveryEN": "Restore from Trash."
+        },
+        {
+          "match": "**/rules/**",
+          "type": "settingsConfig",
+          "risk": "protect",
+          "costZH": "Cline 自定义规则目录，删除后规则约束丢失。",
+          "costEN": "Cline custom rules directory; deleting removes rule constraints.",
+          "recoveryZH": "从废纸篓还原。",
+          "recoveryEN": "Restore from Trash."
+        },
+        {
+          "match": "**/cline_mcp_settings.json",
+          "type": "settingsConfig",
+          "risk": "protect",
+          "costZH": "Cline MCP 服务器配置，删除后需重新配置。",
+          "costEN": "Cline MCP server configuration; reconfiguration required if deleted.",
+          "recoveryZH": "从废纸篓还原。",
+          "recoveryEN": "Restore from Trash."
+        },
+        {
+          "match": "**/secrets*",
+          "type": "authCredentials",
+          "risk": "protect",
+          "costZH": "Cline 本地凭据与密钥文件，删除后需重新填写 API key。",
+          "costEN": "Cline local secrets/credentials; API keys must be re-entered if deleted.",
+          "recoveryZH": "从废纸篓还原。",
+          "recoveryEN": "Restore from Trash."
+        },
+        {
           "match": "tasks",
           "type": "indexesHistory",
           "risk": "review",
@@ -1695,23 +2025,6 @@
           "costEN": "Cline task conversations/metadata may become unrecoverable; prefer in-extension history cleanup.",
           "recoveryZH": "废纸篓还原；或尝试命令面板 “Cline: Reconstruct Task History”（仅在 tasks 仍在时有效）。",
           "recoveryEN": "Restore from Trash, or try “Cline: Reconstruct Task History” if task folders still exist."
-        },
-        {
-          "match": "cache",
-          "type": "disposableCache",
-          "risk": "safe",
-          "costZH": "丢弃 Cline 可重建缓存。",
-          "costEN": "Drops rebuildable Cline cache.",
-          "recoveryZH": "废纸篓还原或重新运行扩展后回填。",
-          "recoveryEN": "Restore from Trash, or relaunch the extension to refill.",
-          "mayRecreate": true,
-          "verifiedAgainst": {
-            "verifiedAt": "2026-08-11",
-            "layoutMarkers": [
-              "cache",
-              "tasks"
-            ]
-          }
         },
         {
           "match": "checkpoints",
@@ -1770,6 +2083,32 @@
           "mayRecreate": true
         },
         {
+          "match": "**/data/**",
+          "type": "indexesHistory",
+          "risk": "review",
+          "costZH": "可能丢失 Cline CLI (~/.cline) 本地数据与历史。",
+          "costEN": "May remove Cline CLI (~/.cline) local data and history.",
+          "recoveryZH": "废纸篓还原。",
+          "recoveryEN": "Restore from Trash."
+        },
+        {
+          "match": "cache",
+          "type": "disposableCache",
+          "risk": "safe",
+          "costZH": "丢弃 Cline 可重建缓存。",
+          "costEN": "Drops rebuildable Cline cache.",
+          "recoveryZH": "废纸篓还原或重新运行扩展后回填。",
+          "recoveryEN": "Restore from Trash, or relaunch the extension to refill.",
+          "mayRecreate": true,
+          "verifiedAgainst": {
+            "verifiedAt": "2026-12-01",
+            "layoutMarkers": [
+              "cache",
+              "tasks"
+            ]
+          }
+        },
+        {
           "match": "**/cache/**",
           "type": "disposableCache",
           "risk": "safe",
@@ -1779,21 +2118,12 @@
           "recoveryEN": "Restore from Trash, or relaunch the extension to refill.",
           "mayRecreate": true,
           "verifiedAgainst": {
-            "verifiedAt": "2026-08-11",
+            "verifiedAt": "2026-12-01",
             "layoutMarkers": [
               "cache",
               "tasks"
             ]
           }
-        },
-        {
-          "match": "**/data/**",
-          "type": "indexesHistory",
-          "risk": "review",
-          "costZH": "可能丢失 Cline CLI (~/.cline) 本地数据与历史。",
-          "costEN": "May remove Cline CLI (~/.cline) local data and history.",
-          "recoveryZH": "废纸篓还原。",
-          "recoveryEN": "Restore from Trash."
         },
         {
           "match": "**/*",
@@ -1830,24 +2160,6 @@
       ],
       "patterns": [
         {
-          "match": "**/DerivedData/**",
-          "type": "disposableCache",
-          "risk": "safe",
-          "costZH": "下次构建会变慢并重建 DerivedData。",
-          "costEN": "Next builds rebuild DerivedData and run slower cold.",
-          "recoveryZH": "废纸篓还原，或重新编译生成。",
-          "recoveryEN": "Restore from Trash or rebuild.",
-          "mayRecreate": true,
-          "verifiedAgainst": {
-            "verifiedAt": "2026-08-31",
-            "layoutMarkers": [
-              "../UserData",
-              "ModuleCache.noindex",
-              "SymbolCache.noindex"
-            ]
-          }
-        },
-        {
           "match": "**/Archives/**",
           "type": "unknown",
           "risk": "review",
@@ -1873,6 +2185,24 @@
           "costEN": "Simulator data may be lost; recreate devices if needed.",
           "recoveryZH": "废纸篓还原或在 Xcode 中重建模拟器。",
           "recoveryEN": "Restore from Trash or recreate simulators in Xcode."
+        },
+        {
+          "match": "**/DerivedData/**",
+          "type": "disposableCache",
+          "risk": "safe",
+          "costZH": "下次构建会变慢并重建 DerivedData。",
+          "costEN": "Next builds rebuild DerivedData and run slower cold.",
+          "recoveryZH": "废纸篓还原，或重新编译生成。",
+          "recoveryEN": "Restore from Trash or rebuild.",
+          "mayRecreate": true,
+          "verifiedAgainst": {
+            "verifiedAt": "2026-12-01",
+            "layoutMarkers": [
+              "../UserData",
+              "ModuleCache.noindex",
+              "SymbolCache.noindex"
+            ]
+          }
         },
         {
           "match": "**/*",
@@ -1908,79 +2238,6 @@
         }
       ],
       "patterns": [
-        {
-          "match": "**/fsCachedData/**",
-          "type": "disposableCache",
-          "risk": "safe",
-          "costZH": "丢弃文件系统缓存数据，可重建。",
-          "costEN": "Drops filesystem cached data; rebuildable.",
-          "recoveryZH": "废纸篓还原。",
-          "recoveryEN": "Restore from Trash.",
-          "mayRecreate": true,
-          "verifiedAgainst": {
-            "verifiedAt": "2026-08-31",
-            "layoutMarkers": [
-              "antigravity",
-              "config",
-              "skills",
-              "brain",
-              "bin",
-              "installation_id",
-              "fsCachedData",
-              "Cache.db",
-              "pending",
-              "Default"
-            ]
-          }
-        },
-        {
-          "match": "**/update.zip",
-          "type": "disposableCache",
-          "risk": "safe",
-          "costZH": "丢弃已下载的更新包，可重新下载。",
-          "costEN": "Drops downloaded update archive; re-downloadable.",
-          "recoveryZH": "废纸篓还原。",
-          "recoveryEN": "Restore from Trash.",
-          "verifiedAgainst": {
-            "verifiedAt": "2026-08-31",
-            "layoutMarkers": [
-              "antigravity",
-              "config",
-              "skills",
-              "brain",
-              "bin",
-              "installation_id",
-              "fsCachedData",
-              "Cache.db",
-              "pending",
-              "Default"
-            ]
-          }
-        },
-        {
-          "match": "**/pending/**",
-          "type": "disposableCache",
-          "risk": "safe",
-          "costZH": "丢弃待处理的更新临时文件。",
-          "costEN": "Drops pending update temporary files.",
-          "recoveryZH": "废纸篓还原。",
-          "recoveryEN": "Restore from Trash.",
-          "verifiedAgainst": {
-            "verifiedAt": "2026-08-31",
-            "layoutMarkers": [
-              "antigravity",
-              "config",
-              "skills",
-              "brain",
-              "bin",
-              "installation_id",
-              "fsCachedData",
-              "Cache.db",
-              "pending",
-              "Default"
-            ]
-          }
-        },
         {
           "match": "**/.credentials*",
           "type": "authCredentials",
@@ -2036,6 +2293,69 @@
           "recoveryEN": "Restore from Trash."
         },
         {
+          "match": "**/knowledge/**",
+          "type": "indexesHistory",
+          "risk": "protect",
+          "costZH": "Antigravity 持久化知识库 (knowledge)，删除后长期沉淀的知识条目不可恢复。",
+          "costEN": "Antigravity persistent knowledge base; deleting permanently loses accumulated knowledge items.",
+          "recoveryZH": "从废纸篓还原。",
+          "recoveryEN": "Restore from Trash."
+        },
+        {
+          "match": "**/skills/**",
+          "type": "settingsConfig",
+          "risk": "protect",
+          "costZH": "自定义或已安装的 Antigravity 技能，删除后需重新配置或安装。",
+          "costEN": "Custom or installed Antigravity skills; deleting removes skill workflows.",
+          "recoveryZH": "从废纸篓还原。",
+          "recoveryEN": "Restore from Trash."
+        },
+        {
+          "match": "**/mcp/**",
+          "type": "settingsConfig",
+          "risk": "protect",
+          "costZH": "本地 MCP 工具模式与插件状态配置，删除后需重新配置或登录。",
+          "costEN": "Local MCP tool schemas and plugin state; reconfiguration required if deleted.",
+          "recoveryZH": "从废纸篓还原。",
+          "recoveryEN": "Restore from Trash."
+        },
+        {
+          "match": "**/rules/**",
+          "type": "settingsConfig",
+          "risk": "protect",
+          "costZH": "自定义 Antigravity 行为规则文件，删除后规范失效。",
+          "costEN": "Custom Antigravity behavioral rules; deleting removes rule constraints.",
+          "recoveryZH": "从废纸篓还原。",
+          "recoveryEN": "Restore from Trash."
+        },
+        {
+          "match": "**/GEMINI.md",
+          "type": "settingsConfig",
+          "risk": "protect",
+          "costZH": "Antigravity/Gemini 全局用户指令文件 (GEMINI.md)，删除后丢失个人规则。",
+          "costEN": "Antigravity/Gemini global instructions (GEMINI.md); deleting loses personal rules.",
+          "recoveryZH": "从废纸篓还原。",
+          "recoveryEN": "Restore from Trash."
+        },
+        {
+          "match": "**/antigravity_state.pbtxt",
+          "type": "settingsConfig",
+          "risk": "protect",
+          "costZH": "Antigravity 核心状态配置，删除会重置应用状态。",
+          "costEN": "Antigravity core state configuration; deleting resets app state.",
+          "recoveryZH": "从废纸篓还原。",
+          "recoveryEN": "Restore from Trash."
+        },
+        {
+          "match": "**/config/config.json",
+          "type": "settingsConfig",
+          "risk": "protect",
+          "costZH": "Gemini/Antigravity CLI 配置文件，删除后需重新配置。",
+          "costEN": "Gemini/Antigravity CLI config file; reconfiguration required if deleted.",
+          "recoveryZH": "从废纸篓还原。",
+          "recoveryEN": "Restore from Trash."
+        },
+        {
           "match": "**/brain/**",
           "type": "indexesHistory",
           "risk": "review",
@@ -2059,42 +2379,6 @@
           "risk": "review",
           "costZH": "会话批注与标签数据，删除后丢失会话上下文。",
           "costEN": "Session annotations and tag metadata; context will be lost.",
-          "recoveryZH": "从废纸篓还原。",
-          "recoveryEN": "Restore from Trash."
-        },
-        {
-          "match": "**/knowledge/**",
-          "type": "indexesHistory",
-          "risk": "review",
-          "costZH": "本地知识库索引，删除后需重新检索或构建。",
-          "costEN": "Local knowledge base indexes; re-indexing required if deleted.",
-          "recoveryZH": "从废纸篓还原。",
-          "recoveryEN": "Restore from Trash."
-        },
-        {
-          "match": "**/skills/**",
-          "type": "settingsConfig",
-          "risk": "review",
-          "costZH": "自定义或已安装的技能扩展，删除后需重新安装。",
-          "costEN": "Custom or installed agent skills; reinstallation required if deleted.",
-          "recoveryZH": "从废纸篓还原。",
-          "recoveryEN": "Restore from Trash."
-        },
-        {
-          "match": "**/mcp/**",
-          "type": "settingsConfig",
-          "risk": "review",
-          "costZH": "本地 MCP 工具模式与配置定义。",
-          "costEN": "Local MCP tool schemas and definitions.",
-          "recoveryZH": "从废纸篓还原。",
-          "recoveryEN": "Restore from Trash."
-        },
-        {
-          "match": "**/rules/**",
-          "type": "settingsConfig",
-          "risk": "review",
-          "costZH": "自定义行为规则文件。",
-          "costEN": "Custom behavioral rules.",
           "recoveryZH": "从废纸篓还原。",
           "recoveryEN": "Restore from Trash."
         },
@@ -2126,6 +2410,106 @@
           "recoveryEN": "Restore from Trash."
         },
         {
+          "match": "**/conversation_summaries.db*",
+          "type": "indexesHistory",
+          "risk": "review",
+          "costZH": "Antigravity 对话摘要 SQLite 数据库（含 -wal/-shm），删除后会话摘要索引丢失。",
+          "costEN": "Antigravity conversation summaries SQLite DB (incl. -wal/-shm); deleting drops summary index.",
+          "recoveryZH": "从废纸篓还原。",
+          "recoveryEN": "Restore from Trash."
+        },
+        {
+          "match": "**/worktrees/**",
+          "type": "indexesHistory",
+          "risk": "review",
+          "costZH": "Antigravity Agent Git worktree 工作树，删除前请确认无未提交改动。",
+          "costEN": "Antigravity Agent git worktrees; confirm no uncommitted changes remain before deleting.",
+          "recoveryZH": "从废纸篓还原。",
+          "recoveryEN": "Restore from Trash."
+        },
+        {
+          "match": "**/Partitions/**",
+          "type": "indexesHistory",
+          "risk": "review",
+          "costZH": "Electron WebView/会话分区数据，请确认后再删。",
+          "costEN": "Electron WebView/session partition data; review before deleting.",
+          "recoveryZH": "从废纸篓还原。",
+          "recoveryEN": "Restore from Trash."
+        },
+        {
+          "match": "**/fsCachedData/**",
+          "type": "disposableCache",
+          "risk": "safe",
+          "costZH": "丢弃文件系统缓存数据，可重建。",
+          "costEN": "Drops filesystem cached data; rebuildable.",
+          "recoveryZH": "废纸篓还原。",
+          "recoveryEN": "Restore from Trash.",
+          "mayRecreate": true,
+          "verifiedAgainst": {
+            "verifiedAt": "2026-12-01",
+            "layoutMarkers": [
+              "antigravity",
+              "config",
+              "skills",
+              "brain",
+              "bin",
+              "installation_id",
+              "fsCachedData",
+              "Cache.db",
+              "pending",
+              "Default"
+            ]
+          }
+        },
+        {
+          "match": "**/update.zip",
+          "type": "disposableCache",
+          "risk": "safe",
+          "costZH": "丢弃已下载的更新包，可重新下载。",
+          "costEN": "Drops downloaded update archive; re-downloadable.",
+          "recoveryZH": "废纸篓还原。",
+          "recoveryEN": "Restore from Trash.",
+          "verifiedAgainst": {
+            "verifiedAt": "2026-12-01",
+            "layoutMarkers": [
+              "antigravity",
+              "config",
+              "skills",
+              "brain",
+              "bin",
+              "installation_id",
+              "fsCachedData",
+              "Cache.db",
+              "pending",
+              "Default"
+            ]
+          }
+        },
+        {
+          "match": "**/pending/**",
+          "type": "disposableCache",
+          "risk": "safe",
+          "costZH": "丢弃待处理的更新临时文件。",
+          "costEN": "Drops pending update temporary files.",
+          "recoveryZH": "废纸篓还原。",
+          "recoveryEN": "Restore from Trash.",
+          "verifiedAgainst": {
+            "verifiedAt": "2026-12-01",
+            "layoutMarkers": [
+              "antigravity",
+              "config",
+              "skills",
+              "brain",
+              "bin",
+              "installation_id",
+              "fsCachedData",
+              "Cache.db",
+              "pending",
+              "Default"
+            ]
+          }
+        },
+        {
           "match": "**/crashes/**",
           "type": "logs",
           "risk": "safe",
@@ -2134,7 +2518,7 @@
           "recoveryZH": "废纸篓还原。",
           "recoveryEN": "Restore from Trash.",
           "verifiedAgainst": {
-            "verifiedAt": "2026-08-31",
+            "verifiedAt": "2026-12-01",
             "layoutMarkers": [
               "antigravity",
               "config",
@@ -2159,7 +2543,7 @@
           "recoveryEN": "Restore from Trash, or relaunch Antigravity to rebuild.",
           "mayRecreate": true,
           "verifiedAgainst": {
-            "verifiedAt": "2026-08-31",
+            "verifiedAt": "2026-12-01",
             "layoutMarkers": [
               "antigravity",
               "config",
@@ -2184,7 +2568,7 @@
           "recoveryEN": "Restore from Trash.",
           "mayRecreate": true,
           "verifiedAgainst": {
-            "verifiedAt": "2026-08-31",
+            "verifiedAt": "2026-12-01",
             "layoutMarkers": [
               "antigravity",
               "config",
@@ -2208,7 +2592,7 @@
           "recoveryZH": "废纸篓还原。",
           "recoveryEN": "Restore from Trash.",
           "verifiedAgainst": {
-            "verifiedAt": "2026-08-31",
+            "verifiedAt": "2026-12-01",
             "layoutMarkers": [
               "antigravity",
               "config",
@@ -2233,7 +2617,7 @@
           "recoveryEN": "Restore from Trash.",
           "mayRecreate": true,
           "verifiedAgainst": {
-            "verifiedAt": "2026-08-31",
+            "verifiedAt": "2026-12-01",
             "layoutMarkers": [
               "antigravity",
               "config",
@@ -2257,7 +2641,7 @@
           "recoveryZH": "废纸篓还原。",
           "recoveryEN": "Restore from Trash.",
           "verifiedAgainst": {
-            "verifiedAt": "2026-08-31",
+            "verifiedAt": "2026-12-01",
             "layoutMarkers": [
               "antigravity",
               "config",
@@ -2281,7 +2665,7 @@
           "recoveryZH": "废纸篓还原。",
           "recoveryEN": "Restore from Trash.",
           "verifiedAgainst": {
-            "verifiedAt": "2026-08-31",
+            "verifiedAt": "2026-12-01",
             "layoutMarkers": [
               "antigravity",
               "config",
@@ -2305,7 +2689,7 @@
           "recoveryZH": "废纸篓还原。",
           "recoveryEN": "Restore from Trash.",
           "verifiedAgainst": {
-            "verifiedAt": "2026-08-31",
+            "verifiedAt": "2026-12-01",
             "layoutMarkers": [
               "antigravity",
               "config",
@@ -2329,7 +2713,7 @@
           "recoveryZH": "废纸篓还原。",
           "recoveryEN": "Restore from Trash.",
           "verifiedAgainst": {
-            "verifiedAt": "2026-08-31",
+            "verifiedAt": "2026-12-01",
             "layoutMarkers": [
               "antigravity",
               "config",
@@ -2353,7 +2737,7 @@
           "recoveryZH": "废纸篓还原。",
           "recoveryEN": "Restore from Trash.",
           "verifiedAgainst": {
-            "verifiedAt": "2026-08-31",
+            "verifiedAt": "2026-12-01",
             "layoutMarkers": [
               "antigravity",
               "config",
@@ -2377,7 +2761,7 @@
           "recoveryZH": "废纸篓还原。",
           "recoveryEN": "Restore from Trash.",
           "verifiedAgainst": {
-            "verifiedAt": "2026-08-31",
+            "verifiedAt": "2026-12-01",
             "layoutMarkers": [
               "antigravity",
               "config",
@@ -2401,7 +2785,7 @@
           "recoveryZH": "废纸篓还原。",
           "recoveryEN": "Restore from Trash.",
           "verifiedAgainst": {
-            "verifiedAt": "2026-08-31",
+            "verifiedAt": "2026-12-01",
             "layoutMarkers": [
               "antigravity",
               "config",
@@ -2425,7 +2809,7 @@
           "recoveryZH": "废纸篓还原。",
           "recoveryEN": "Restore from Trash.",
           "verifiedAgainst": {
-            "verifiedAt": "2026-08-31",
+            "verifiedAt": "2026-12-01",
             "layoutMarkers": [
               "antigravity",
               "config",
@@ -2439,6 +2823,24 @@
               "Default"
             ]
           }
+        },
+        {
+          "match": "antigravity",
+          "type": "indexesHistory",
+          "risk": "review",
+          "costZH": "Antigravity 核心数据根目录（包含 brain、conversations、knowledge、mcp、worktrees 等），请勿整目录删除。",
+          "costEN": "Antigravity core data root (contains brain, conversations, knowledge, mcp, worktrees); do not delete wholesale.",
+          "recoveryZH": "从废纸篓还原；按子目录细粒度审计后再处理。",
+          "recoveryEN": "Restore from Trash; inspect subdirectories individually."
+        },
+        {
+          "match": "config",
+          "type": "settingsConfig",
+          "risk": "review",
+          "costZH": "Gemini/Antigravity 配置目录，删除后需重新配置。",
+          "costEN": "Gemini/Antigravity configuration directory; review before deleting.",
+          "recoveryZH": "从废纸篓还原。",
+          "recoveryEN": "Restore from Trash."
         },
         {
           "match": "**/*",
@@ -2501,6 +2903,60 @@
           "risk": "protect",
           "costZH": "Cascade 自动生成的跨会话本地记忆，删除后不可恢复。",
           "costEN": "Cascade auto-generated cross-session local memories; unrecoverable if deleted.",
+          "recoveryZH": "从废纸篓还原。",
+          "recoveryEN": "Restore from Trash."
+        },
+        {
+          "match": "**/Preferences",
+          "type": "settingsConfig",
+          "risk": "protect",
+          "costZH": "会丢失 Windsurf/Electron 偏好设置。",
+          "costEN": "Removes Windsurf/Electron preference settings.",
+          "recoveryZH": "废纸篓还原或重新配置。",
+          "recoveryEN": "Restore from Trash or reconfigure."
+        },
+        {
+          "match": "**/machineid",
+          "type": "authCredentials",
+          "risk": "protect",
+          "costZH": "会丢失本机机器标识，可能影响登录态绑定。",
+          "costEN": "Removes the local machine id; may affect sign-in state.",
+          "recoveryZH": "废纸篓还原。",
+          "recoveryEN": "Restore from Trash."
+        },
+        {
+          "match": "**/.credentials*",
+          "type": "authCredentials",
+          "risk": "protect",
+          "costZH": "会丢失认证凭证，需重新登录。",
+          "costEN": "Removes authentication credentials; re-login required.",
+          "recoveryZH": "废纸篓还原；否则重新登录。",
+          "recoveryEN": "Restore from Trash, otherwise sign in again."
+        },
+        {
+          "match": "**/mcp_config.json",
+          "type": "settingsConfig",
+          "risk": "protect",
+          "costZH": "Windsurf/Cascade MCP 服务器配置，删除后需重新配置。",
+          "costEN": "Windsurf/Cascade MCP server configuration; reconfiguration required if deleted.",
+          "recoveryZH": "从废纸篓还原。",
+          "recoveryEN": "Restore from Trash."
+        },
+        {
+          "match": "**/skills/**",
+          "type": "settingsConfig",
+          "risk": "protect",
+          "costZH": "自定义或已安装的 Windsurf 技能，删除后需重新配置。",
+          "costEN": "Custom or installed Windsurf skills; reconfiguration required if deleted.",
+          "recoveryZH": "从废纸篓还原。",
+          "recoveryEN": "Restore from Trash."
+        },
+        {
+          "match": "**/rules/**",
+          "type": "settingsConfig",
+          "risk": "protect",
+          "costZH": "Windsurf 自定义规则目录，删除后规则约束丢失。",
+          "costEN": "Windsurf custom rules directory; deleting removes rule constraints.",
           "recoveryZH": "从废纸篓还原。",
           "recoveryEN": "Restore from Trash."
         },
@@ -2580,33 +3036,6 @@
           "recoveryEN": "Restore from Trash."
         },
         {
-          "match": "**/Preferences",
-          "type": "settingsConfig",
-          "risk": "protect",
-          "costZH": "会丢失 Windsurf/Electron 偏好设置。",
-          "costEN": "Removes Windsurf/Electron preference settings.",
-          "recoveryZH": "废纸篓还原或重新配置。",
-          "recoveryEN": "Restore from Trash or reconfigure."
-        },
-        {
-          "match": "**/machineid",
-          "type": "authCredentials",
-          "risk": "protect",
-          "costZH": "会丢失本机机器标识，可能影响登录态绑定。",
-          "costEN": "Removes the local machine id; may affect sign-in state.",
-          "recoveryZH": "废纸篓还原。",
-          "recoveryEN": "Restore from Trash."
-        },
-        {
-          "match": "**/.credentials*",
-          "type": "authCredentials",
-          "risk": "protect",
-          "costZH": "会丢失认证凭证，需重新登录。",
-          "costEN": "Removes authentication credentials; re-login required.",
-          "recoveryZH": "废纸篓还原；否则重新登录。",
-          "recoveryEN": "Restore from Trash, otherwise sign in again."
-        },
-        {
           "match": "**/Cache/**",
           "type": "disposableCache",
           "risk": "safe",
@@ -2616,7 +3045,7 @@
           "recoveryEN": "Restore from Trash, or relaunch Windsurf to rebuild.",
           "mayRecreate": true,
           "verifiedAgainst": {
-            "verifiedAt": "2026-08-31",
+            "verifiedAt": "2026-12-01",
             "layoutMarkers": [
               "User",
               "Cache",
@@ -2634,7 +3063,7 @@
           "recoveryEN": "Restore from Trash.",
           "mayRecreate": true,
           "verifiedAgainst": {
-            "verifiedAt": "2026-08-31",
+            "verifiedAt": "2026-12-01",
             "layoutMarkers": [
               "User",
               "Cache",
@@ -2651,7 +3080,7 @@
           "recoveryZH": "废纸篓还原。",
           "recoveryEN": "Restore from Trash.",
           "verifiedAgainst": {
-            "verifiedAt": "2026-08-31",
+            "verifiedAt": "2026-12-01",
             "layoutMarkers": [
               "User",
               "Cache",
@@ -2669,7 +3098,7 @@
           "recoveryEN": "Restore from Trash.",
           "mayRecreate": true,
           "verifiedAgainst": {
-            "verifiedAt": "2026-08-31",
+            "verifiedAt": "2026-12-01",
             "layoutMarkers": [
               "User",
               "Cache",
@@ -2686,7 +3115,7 @@
           "recoveryZH": "废纸篓还原。",
           "recoveryEN": "Restore from Trash.",
           "verifiedAgainst": {
-            "verifiedAt": "2026-08-31",
+            "verifiedAt": "2026-12-01",
             "layoutMarkers": [
               "User",
               "Cache",
@@ -2703,7 +3132,7 @@
           "recoveryZH": "废纸篓还原。",
           "recoveryEN": "Restore from Trash.",
           "verifiedAgainst": {
-            "verifiedAt": "2026-08-31",
+            "verifiedAt": "2026-12-01",
             "layoutMarkers": [
               "User",
               "Cache",
@@ -2720,7 +3149,7 @@
           "recoveryZH": "废纸篓还原。",
           "recoveryEN": "Restore from Trash.",
           "verifiedAgainst": {
-            "verifiedAt": "2026-08-31",
+            "verifiedAt": "2026-12-01",
             "layoutMarkers": [
               "User",
               "Cache",
@@ -2737,7 +3166,7 @@
           "recoveryZH": "废纸篓还原。",
           "recoveryEN": "Restore from Trash.",
           "verifiedAgainst": {
-            "verifiedAt": "2026-08-31",
+            "verifiedAt": "2026-12-01",
             "layoutMarkers": [
               "User",
               "Cache",
@@ -2794,6 +3223,51 @@
           "recoveryEN": "Restore from Trash or reconfigure."
         },
         {
+          "match": "**/skills/**",
+          "type": "settingsConfig",
+          "risk": "protect",
+          "costZH": "自定义或已安装的 Trae 技能，删除后需重新配置。",
+          "costEN": "Custom or installed Trae skills; reconfiguration required if deleted.",
+          "recoveryZH": "从废纸篓还原。",
+          "recoveryEN": "Restore from Trash."
+        },
+        {
+          "match": "**/Preferences",
+          "type": "settingsConfig",
+          "risk": "protect",
+          "costZH": "会丢失 Trae 偏好设置。",
+          "costEN": "Removes Trae preference settings.",
+          "recoveryZH": "废纸篓还原或重新配置。",
+          "recoveryEN": "Restore from Trash or reconfigure."
+        },
+        {
+          "match": "**/machineid",
+          "type": "authCredentials",
+          "risk": "protect",
+          "costZH": "会丢失本机机器标识，可能影响登录态绑定。",
+          "costEN": "Removes the local machine id; may affect sign-in state.",
+          "recoveryZH": "废纸篓还原。",
+          "recoveryEN": "Restore from Trash."
+        },
+        {
+          "match": "**/rules/**",
+          "type": "settingsConfig",
+          "risk": "protect",
+          "costZH": "Trae 自定义规则目录，删除后规则约束丢失。",
+          "costEN": "Trae custom rules directory; deleting removes rule constraints.",
+          "recoveryZH": "从废纸篓还原。",
+          "recoveryEN": "Restore from Trash."
+        },
+        {
+          "match": "**/memories/**",
+          "type": "indexesHistory",
+          "risk": "protect",
+          "costZH": "Trae 本地记忆数据，删除后不可恢复。",
+          "costEN": "Trae local memory state; unrecoverable if deleted.",
+          "recoveryZH": "从废纸篓还原。",
+          "recoveryEN": "Restore from Trash."
+        },
+        {
           "match": "**/state.vscdb*",
           "type": "indexesHistory",
           "risk": "review",
@@ -2832,33 +3306,6 @@
           "recoveryEN": "Restore from Trash."
         },
         {
-          "match": "**/skills/**",
-          "type": "settingsConfig",
-          "risk": "review",
-          "costZH": "自定义或已安装技能，删除后需重新配置。",
-          "costEN": "Custom or installed skills; reconfiguration required if deleted.",
-          "recoveryZH": "从废纸篓还原。",
-          "recoveryEN": "Restore from Trash."
-        },
-        {
-          "match": "**/Preferences",
-          "type": "settingsConfig",
-          "risk": "protect",
-          "costZH": "会丢失 Trae 偏好设置。",
-          "costEN": "Removes Trae preference settings.",
-          "recoveryZH": "废纸篓还原或重新配置。",
-          "recoveryEN": "Restore from Trash or reconfigure."
-        },
-        {
-          "match": "**/machineid",
-          "type": "authCredentials",
-          "risk": "protect",
-          "costZH": "会丢失本机机器标识，可能影响登录态绑定。",
-          "costEN": "Removes the local machine id; may affect sign-in state.",
-          "recoveryZH": "废纸篓还原。",
-          "recoveryEN": "Restore from Trash."
-        },
-        {
           "match": "**/Cache/**",
           "type": "disposableCache",
           "risk": "safe",
@@ -2868,7 +3315,7 @@
           "recoveryEN": "Restore from Trash, or relaunch Trae to rebuild.",
           "mayRecreate": true,
           "verifiedAgainst": {
-            "verifiedAt": "2026-08-31",
+            "verifiedAt": "2026-12-01",
             "layoutMarkers": [
               "User",
               "Cache",
@@ -2886,7 +3333,7 @@
           "recoveryEN": "Restore from Trash.",
           "mayRecreate": true,
           "verifiedAgainst": {
-            "verifiedAt": "2026-08-31",
+            "verifiedAt": "2026-12-01",
             "layoutMarkers": [
               "User",
               "Cache",
@@ -2903,7 +3350,7 @@
           "recoveryZH": "废纸篓还原。",
           "recoveryEN": "Restore from Trash.",
           "verifiedAgainst": {
-            "verifiedAt": "2026-08-31",
+            "verifiedAt": "2026-12-01",
             "layoutMarkers": [
               "User",
               "Cache",
@@ -2921,7 +3368,7 @@
           "recoveryEN": "Restore from Trash.",
           "mayRecreate": true,
           "verifiedAgainst": {
-            "verifiedAt": "2026-08-31",
+            "verifiedAt": "2026-12-01",
             "layoutMarkers": [
               "User",
               "Cache",
@@ -2938,7 +3385,7 @@
           "recoveryZH": "废纸篓还原。",
           "recoveryEN": "Restore from Trash.",
           "verifiedAgainst": {
-            "verifiedAt": "2026-08-31",
+            "verifiedAt": "2026-12-01",
             "layoutMarkers": [
               "User",
               "Cache",
@@ -2955,7 +3402,7 @@
           "recoveryZH": "废纸篓还原。",
           "recoveryEN": "Restore from Trash.",
           "verifiedAgainst": {
-            "verifiedAt": "2026-08-31",
+            "verifiedAt": "2026-12-01",
             "layoutMarkers": [
               "User",
               "Cache",
@@ -2972,7 +3419,7 @@
           "recoveryZH": "废纸篓还原。",
           "recoveryEN": "Restore from Trash.",
           "verifiedAgainst": {
-            "verifiedAt": "2026-08-31",
+            "verifiedAt": "2026-12-01",
             "layoutMarkers": [
               "User",
               "Cache",
@@ -3023,6 +3470,42 @@
       ],
       "patterns": [
         {
+          "match": "skills",
+          "type": "settingsConfig",
+          "risk": "protect",
+          "costZH": "Roo Code 自定义技能目录，删除后需重新配置。",
+          "costEN": "Roo Code custom skills directory; reconfiguration required if deleted.",
+          "recoveryZH": "从废纸篓还原。",
+          "recoveryEN": "Restore from Trash."
+        },
+        {
+          "match": "**/skills/**",
+          "type": "settingsConfig",
+          "risk": "protect",
+          "costZH": "Roo Code 自定义技能文件，删除后需重新配置。",
+          "costEN": "Roo Code custom skills; reconfiguration required if deleted.",
+          "recoveryZH": "从废纸篓还原。",
+          "recoveryEN": "Restore from Trash."
+        },
+        {
+          "match": "**/rules/**",
+          "type": "settingsConfig",
+          "risk": "protect",
+          "costZH": "Roo Code 自定义规则目录，删除后规则约束丢失。",
+          "costEN": "Roo Code custom rules directory; deleting removes rule constraints.",
+          "recoveryZH": "从废纸篓还原。",
+          "recoveryEN": "Restore from Trash."
+        },
+        {
+          "match": "**/mcp_settings.json",
+          "type": "settingsConfig",
+          "risk": "protect",
+          "costZH": "Roo Code MCP 服务器配置，删除后需重新配置。",
+          "costEN": "Roo Code MCP server configuration; reconfiguration required if deleted.",
+          "recoveryZH": "从废纸篓还原。",
+          "recoveryEN": "Restore from Trash."
+        },
+        {
           "match": "tasks",
           "type": "indexesHistory",
           "risk": "review",
@@ -3030,24 +3513,6 @@
           "costEN": "Roo Code task conversations/metadata may become unrecoverable; prefer in-extension history cleanup.",
           "recoveryZH": "废纸篓还原。",
           "recoveryEN": "Restore from Trash."
-        },
-        {
-          "match": "cache",
-          "type": "disposableCache",
-          "risk": "safe",
-          "costZH": "丢弃 Roo Code 可重建缓存。",
-          "costEN": "Drops rebuildable Roo Code cache.",
-          "recoveryZH": "废纸篓还原或重新运行扩展后回填。",
-          "recoveryEN": "Restore from Trash, or relaunch the extension to refill.",
-          "mayRecreate": true,
-          "verifiedAgainst": {
-            "verifiedAt": "2026-08-31",
-            "layoutMarkers": [
-              "cache",
-              "tasks",
-              "skills"
-            ]
-          }
         },
         {
           "match": "checkpoints",
@@ -3066,15 +3531,6 @@
           "costZH": "删除任务历史索引目录。",
           "costEN": "Removes task-history index directory.",
           "recoveryZH": "废纸篓还原。",
-          "recoveryEN": "Restore from Trash."
-        },
-        {
-          "match": "skills",
-          "type": "settingsConfig",
-          "risk": "review",
-          "costZH": "包含自定义技能文件，删除后需重新配置。",
-          "costEN": "Custom skills directory; reconfiguration required if deleted.",
-          "recoveryZH": "从废纸篓还原。",
           "recoveryEN": "Restore from Trash."
         },
         {
@@ -3106,6 +3562,24 @@
           "mayRecreate": true
         },
         {
+          "match": "cache",
+          "type": "disposableCache",
+          "risk": "safe",
+          "costZH": "丢弃 Roo Code 可重建缓存。",
+          "costEN": "Drops rebuildable Roo Code cache.",
+          "recoveryZH": "废纸篓还原或重新运行扩展后回填。",
+          "recoveryEN": "Restore from Trash, or relaunch the extension to refill.",
+          "mayRecreate": true,
+          "verifiedAgainst": {
+            "verifiedAt": "2026-12-01",
+            "layoutMarkers": [
+              "cache",
+              "tasks",
+              "skills"
+            ]
+          }
+        },
+        {
           "match": "**/cache/**",
           "type": "disposableCache",
           "risk": "safe",
@@ -3115,22 +3589,13 @@
           "recoveryEN": "Restore from Trash, or relaunch the extension to refill.",
           "mayRecreate": true,
           "verifiedAgainst": {
-            "verifiedAt": "2026-08-31",
+            "verifiedAt": "2026-12-01",
             "layoutMarkers": [
               "cache",
               "tasks",
               "skills"
             ]
           }
-        },
-        {
-          "match": "**/skills/**",
-          "type": "settingsConfig",
-          "risk": "review",
-          "costZH": "包含自定义技能文件，删除后需重新配置。",
-          "costEN": "Custom skills; reconfiguration required if deleted.",
-          "recoveryZH": "从废纸篓还原。",
-          "recoveryEN": "Restore from Trash."
         },
         {
           "match": "**/*",
@@ -3163,46 +3628,6 @@
       ],
       "patterns": [
         {
-          "match": "**/models.json",
-          "type": "disposableCache",
-          "risk": "safe",
-          "costZH": "丢弃模型注册表缓存，启动时自动更新拉取。",
-          "costEN": "Drops model registry cache; refetched on launch.",
-          "recoveryZH": "废纸篓还原。",
-          "recoveryEN": "Restore from Trash.",
-          "mayRecreate": true,
-          "verifiedAgainst": {
-            "verifiedAt": "2026-08-31",
-            "layoutMarkers": [
-              "bin",
-              "packages",
-              "models.json",
-              "Cache",
-              "GPUCache",
-              "drafts.sqlite",
-              "Code Cache"
-            ]
-          }
-        },
-        {
-          "match": "**/packages/**",
-          "type": "disposableCache",
-          "risk": "review",
-          "costZH": "下载的扩展包与运行库，删除后需重新下载。",
-          "costEN": "Downloaded packages and libraries; re-download required if deleted.",
-          "recoveryZH": "从废纸篓还原。",
-          "recoveryEN": "Restore from Trash."
-        },
-        {
-          "match": "**/bin/**",
-          "type": "unknown",
-          "risk": "review",
-          "costZH": "下载的支持程序与二进制文件。",
-          "costEN": "Downloaded support tools and binaries.",
-          "recoveryZH": "从废纸篓还原。",
-          "recoveryEN": "Restore from Trash."
-        },
-        {
           "match": "**/Preferences",
           "type": "settingsConfig",
           "risk": "protect",
@@ -3227,6 +3652,51 @@
           "costZH": "丢失 OpenCode 全局设置。",
           "costEN": "Removes OpenCode global settings.",
           "recoveryZH": "废纸篓还原。",
+          "recoveryEN": "Restore from Trash."
+        },
+        {
+          "match": "**/skills/**",
+          "type": "settingsConfig",
+          "risk": "protect",
+          "costZH": "自定义或已安装的 OpenCode 技能文件，删除后需重新配置。",
+          "costEN": "Custom or installed OpenCode skills; reconfiguration required if deleted.",
+          "recoveryZH": "从废纸篓还原。",
+          "recoveryEN": "Restore from Trash."
+        },
+        {
+          "match": "**/opencode.json*",
+          "type": "settingsConfig",
+          "risk": "protect",
+          "costZH": "OpenCode 核心配置文件，删除后模型与工具配置丢失。",
+          "costEN": "OpenCode core configuration; model and tool settings lost if deleted.",
+          "recoveryZH": "从废纸篓还原。",
+          "recoveryEN": "Restore from Trash."
+        },
+        {
+          "match": "**/auth.json",
+          "type": "authCredentials",
+          "risk": "protect",
+          "costZH": "OpenCode 登录与 API 凭证，删除后需重新认证。",
+          "costEN": "OpenCode auth credentials; re-authentication required if deleted.",
+          "recoveryZH": "从废纸篓还原。",
+          "recoveryEN": "Restore from Trash."
+        },
+        {
+          "match": "**/packages/**",
+          "type": "disposableCache",
+          "risk": "review",
+          "costZH": "下载的扩展包与运行库，删除后需重新下载。",
+          "costEN": "Downloaded packages and libraries; re-download required if deleted.",
+          "recoveryZH": "从废纸篓还原。",
+          "recoveryEN": "Restore from Trash."
+        },
+        {
+          "match": "**/bin/**",
+          "type": "unknown",
+          "risk": "review",
+          "costZH": "下载的支持程序与二进制文件。",
+          "costEN": "Downloaded support tools and binaries.",
+          "recoveryZH": "从废纸篓还原。",
           "recoveryEN": "Restore from Trash."
         },
         {
@@ -3257,13 +3727,26 @@
           "recoveryEN": "Restore from Trash."
         },
         {
-          "match": "**/skills/**",
-          "type": "settingsConfig",
-          "risk": "review",
-          "costZH": "已安装技能文件。",
-          "costEN": "Installed skills files.",
-          "recoveryZH": "从废纸篓还原。",
-          "recoveryEN": "Restore from Trash."
+          "match": "**/models.json",
+          "type": "disposableCache",
+          "risk": "safe",
+          "costZH": "丢弃模型注册表缓存，启动时自动更新拉取。",
+          "costEN": "Drops model registry cache; refetched on launch.",
+          "recoveryZH": "废纸篓还原。",
+          "recoveryEN": "Restore from Trash.",
+          "mayRecreate": true,
+          "verifiedAgainst": {
+            "verifiedAt": "2026-12-01",
+            "layoutMarkers": [
+              "bin",
+              "packages",
+              "models.json",
+              "Cache",
+              "GPUCache",
+              "drafts.sqlite",
+              "Code Cache"
+            ]
+          }
         },
         {
           "match": "**/Cache/**",
@@ -3275,7 +3758,7 @@
           "recoveryEN": "Restore from Trash.",
           "mayRecreate": true,
           "verifiedAgainst": {
-            "verifiedAt": "2026-08-31",
+            "verifiedAt": "2026-12-01",
             "layoutMarkers": [
               "bin",
               "packages",
@@ -3296,7 +3779,7 @@
           "recoveryZH": "废纸篓还原。",
           "recoveryEN": "Restore from Trash.",
           "verifiedAgainst": {
-            "verifiedAt": "2026-08-31",
+            "verifiedAt": "2026-12-01",
             "layoutMarkers": [
               "bin",
               "packages",
@@ -3318,7 +3801,7 @@
           "recoveryEN": "Restore from Trash.",
           "mayRecreate": true,
           "verifiedAgainst": {
-            "verifiedAt": "2026-08-31",
+            "verifiedAt": "2026-12-01",
             "layoutMarkers": [
               "bin",
               "packages",
@@ -3339,7 +3822,7 @@
           "recoveryZH": "废纸篓还原。",
           "recoveryEN": "Restore from Trash.",
           "verifiedAgainst": {
-            "verifiedAt": "2026-08-31",
+            "verifiedAt": "2026-12-01",
             "layoutMarkers": [
               "bin",
               "packages",
@@ -3360,7 +3843,7 @@
           "recoveryZH": "废纸篓还原。",
           "recoveryEN": "Restore from Trash.",
           "verifiedAgainst": {
-            "verifiedAt": "2026-08-31",
+            "verifiedAt": "2026-12-01",
             "layoutMarkers": [
               "bin",
               "packages",
@@ -3381,7 +3864,7 @@
           "recoveryZH": "废纸篓还原。",
           "recoveryEN": "Restore from Trash.",
           "verifiedAgainst": {
-            "verifiedAt": "2026-08-31",
+            "verifiedAt": "2026-12-01",
             "layoutMarkers": [
               "bin",
               "packages",
@@ -3442,6 +3925,24 @@
           "recoveryEN": "Restore from Trash or recreate keymap."
         },
         {
+          "match": "**/prompts/**",
+          "type": "settingsConfig",
+          "risk": "protect",
+          "costZH": "Zed 自定义 Prompt 提示词库，删除后不可恢复。",
+          "costEN": "Zed custom prompt library; unrecoverable if deleted.",
+          "recoveryZH": "从废纸篓还原。",
+          "recoveryEN": "Restore from Trash."
+        },
+        {
+          "match": "**/mcp/**",
+          "type": "settingsConfig",
+          "risk": "protect",
+          "costZH": "Zed MCP 工具配置，删除后需重新配置。",
+          "costEN": "Zed MCP tool configuration; reconfiguration required if deleted.",
+          "recoveryZH": "从废纸篓还原。",
+          "recoveryEN": "Restore from Trash."
+        },
+        {
           "match": "**/conversations/**",
           "type": "indexesHistory",
           "risk": "review",
@@ -3468,7 +3969,7 @@
           "recoveryZH": "废纸篓还原。",
           "recoveryEN": "Restore from Trash.",
           "verifiedAgainst": {
-            "verifiedAt": "2026-08-31",
+            "verifiedAt": "2026-12-01",
             "layoutMarkers": [
               "logs",
               "conversations",
@@ -3487,7 +3988,7 @@
           "recoveryEN": "Restore from Trash.",
           "mayRecreate": true,
           "verifiedAgainst": {
-            "verifiedAt": "2026-08-31",
+            "verifiedAt": "2026-12-01",
             "layoutMarkers": [
               "logs",
               "conversations",
@@ -3505,7 +4006,7 @@
           "recoveryZH": "废纸篓还原。",
           "recoveryEN": "Restore from Trash.",
           "verifiedAgainst": {
-            "verifiedAt": "2026-08-31",
+            "verifiedAt": "2026-12-01",
             "layoutMarkers": [
               "logs",
               "conversations",
@@ -3550,6 +4051,24 @@
           "recoveryEN": "Restore from Trash, otherwise re-enter secrets."
         },
         {
+          "match": "**/.aider.conf.yml",
+          "type": "settingsConfig",
+          "risk": "protect",
+          "costZH": "Aider 核心配置文件，删除后偏好设置丢失。",
+          "costEN": "Aider configuration file; preferences lost if deleted.",
+          "recoveryZH": "从废纸篓还原。",
+          "recoveryEN": "Restore from Trash."
+        },
+        {
+          "match": "**/.aider.model.settings.yml",
+          "type": "settingsConfig",
+          "risk": "protect",
+          "costZH": "Aider 自定义模型参数配置，删除后需重建。",
+          "costEN": "Aider custom model settings; recreation required if deleted.",
+          "recoveryZH": "从废纸篓还原。",
+          "recoveryEN": "Restore from Trash."
+        },
+        {
           "match": "**/*chat.history*",
           "type": "indexesHistory",
           "risk": "review",
@@ -3577,7 +4096,7 @@
           "recoveryEN": "Restore from Trash.",
           "mayRecreate": true,
           "verifiedAgainst": {
-            "verifiedAt": "2026-08-31",
+            "verifiedAt": "2026-12-01",
             "layoutMarkers": [
               "caches",
               "analytics.json",
@@ -3597,7 +4116,7 @@
           "recoveryEN": "Restore from Trash, or rerun Aider to rebuild.",
           "mayRecreate": true,
           "verifiedAgainst": {
-            "verifiedAt": "2026-08-31",
+            "verifiedAt": "2026-12-01",
             "layoutMarkers": [
               "caches",
               "analytics.json",
@@ -3616,7 +4135,7 @@
           "recoveryZH": "废纸篓还原。",
           "recoveryEN": "Restore from Trash.",
           "verifiedAgainst": {
-            "verifiedAt": "2026-08-31",
+            "verifiedAt": "2026-12-01",
             "layoutMarkers": [
               "caches",
               "analytics.json",

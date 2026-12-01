@@ -46,11 +46,41 @@ enum L10n {
     }
     static var emptyItemsTitle: String { t("没有可显示的项目", "Nothing to show") }
     static var emptyItemsBody: String {
-        t("调整工具或风险筛选，或重新扫描。", "Change the tool or risk filter, or scan again.")
+        t("调整搜索或筛选条件，或重新扫描。", "Adjust search or filters, or scan again.")
+    }
+    static var searchPlaceholder: String {
+        t("搜索路径、工具、类型或删除代价…", "Search path, tool, type, or deletion cost…")
+    }
+    static var clearSearch: String { t("清除搜索", "Clear search") }
+    static var filterStaleOnly: String { t("超过 30 天", "Stale (>30d)") }
+    static var filterLargeOnly: String { t("大于 100 MB", "Large (≥100 MB)") }
+    static var sortLabel: String { t("排序", "Sort") }
+    static var sortSizeDesc: String { t("体积从大到小", "Largest first") }
+    static var sortOldestFirst: String { t("最久未修改", "Oldest first") }
+    static var sortNewestFirst: String { t("最近修改", "Newest first") }
+    static var runningBadge: String { t("运行中", "Running") }
+    static func mtimeLabel(_ dateText: String, daysAgo: Int) -> String {
+        if daysAgo > 0 {
+            return t("\(dateText) · \(daysAgo) 天前", "\(dateText) · \(daysAgo)d ago")
+        }
+        return t("\(dateText) · 今天", "\(dateText) · today")
     }
     static var emptyReceiptsTitle: String { t("暂无回执", "No receipts yet") }
     static var emptyReceiptsBody: String {
         t("清理成功后会在本地写入回执，便于核对删除代价。", "Successful cleanups write a local receipt so you can review deletion cost.")
+    }
+    static var restoreAction: String { t("原路还原", "Restore") }
+    static var restoring: String { t("正在原路还原…", "Restoring from Trash…") }
+    static func restoredItem(_ name: String) -> String {
+        t("已原路还原：\(name)", "Restored: \(name)")
+    }
+    static var restoreFailedStatus: String { t("还原失败", "Restore failed") }
+    static var exportReceiptsMarkdown: String { t("复制回执 Markdown", "Export Markdown") }
+    static var receiptsMarkdownCopied: String {
+        t("已复制回执 Markdown 到剪贴板", "Copied receipts Markdown to clipboard")
+    }
+    static func receiptsCount(_ count: Int) -> String {
+        t("共 \(count) 条本地回执", "\(count) local receipt\(count == 1 ? "" : "s")")
     }
     static var protected: String { t("受保护 · 不可清理", "Protected · not selectable") }
     static var mayRecreate: String { t("可能回填", "May recreate") }

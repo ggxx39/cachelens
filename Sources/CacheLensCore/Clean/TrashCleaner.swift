@@ -36,6 +36,31 @@ public struct SystemProcessChecker: ProcessChecking {
 
     public func state(for toolId: String) -> ProcessState {
         guard let patterns = Self.patterns[toolId] else { return .unknown }
+        guard let commands = Self.fetchRunningCommands() else { return .unknown }
+        return Self.isAnyProcessRunning(patterns: patterns, in: commands) ? .running : .notRunning
+    }
+
+    /// Probes all requested tools in a single `/bin/ps` invocation for lightweight UI badges.
+    /// Returns an empty set if `/bin/ps` fails (whereas `state(for:)` remains fail-closed `.unknown`).
+    public func runningToolIds(for toolIds: [String]) -> Set<String> {
+        guard !toolIds.isEmpty, let commands = Self.fetchRunningCommands() else {
+            return []
+        }
+        return Self.runningToolIds(for: toolIds, in: commands)
+    }
+
+    public static func runningToolIds(for toolIds: [String], in commands: String) -> Set<String> {
+        var running = Set<String>()
+        for toolId in toolIds {
+            guard let patterns = Self.patterns[toolId] else { continue }
+            if isAnyProcessRunning(patterns: patterns, in: commands) {
+                running.insert(toolId)
+            }
+        }
+        return running
+    }
+
+    private static func fetchRunningCommands() -> String? {
         let process = Process()
         let output = Pipe()
         process.executableURL = URL(fileURLWithPath: "/bin/ps")
@@ -46,32 +71,203 @@ public struct SystemProcessChecker: ProcessChecking {
             try process.run()
             let data = output.fileHandleForReading.readDataToEndOfFile()
             process.waitUntilExit()
-            guard process.terminationStatus == 0 else { return .unknown }
-            let commands = String(decoding: data, as: UTF8.self)
-            return Self.isAnyProcessRunning(patterns: patterns, in: commands) ? .running : .notRunning
+            guard process.terminationStatus == 0 else { return nil }
+            return String(decoding: data, as: UTF8.self)
         } catch {
-            return .unknown
+            return nil
         }
     }
 
     public static func isAnyProcessRunning(patterns: [String], in commands: String) -> Bool {
-        let lines = commands.split(whereSeparator: \.isNewline)
-        for lineSub in lines {
-            let lowerLine = lineSub.lowercased()
-            for pattern in patterns {
-                let lowerPattern = pattern.lowercased()
-                if lowerPattern.contains("/") {
-                    if lowerLine.contains(lowerPattern) {
+        let parsedLines = commands
+            .split(whereSeparator: \.isNewline)
+            .compactMap { parseProcessLine(String($0)) }
+        for pattern in patterns {
+            let lowerPattern = pattern.lowercased()
+            for line in parsedLines {
+                if matches(lowerPattern: lowerPattern, line: line) {
+                    return true
+                }
+            }
+        }
+        return false
+    }
+
+    private struct ParsedProcessLine {
+        let execPortion: String
+        let execBasename: String
+        let appBinaryBasename: String?
+        let remainder: String
+    }
+
+    private static func parseProcessLine(_ rawLine: String) -> ParsedProcessLine? {
+        let trimmed = rawLine.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard !trimmed.isEmpty else { return nil }
+        let lowerLine = trimmed.lowercased()
+
+        // macOS .app bundles frequently contain spaces (e.g. "LM Studio.app", "Visual Studio Code.app").
+        // Only treat `.app/` as the running bundle executable when it appears at the start of argv0,
+        // before any separate path argument (` /`) or option flag (` -`).
+        if lowerLine.hasPrefix("/"), let appRange = lowerLine.range(of: ".app/") {
+            let beforeApp = lowerLine[..<appRange.lowerBound]
+            if !beforeApp.contains(" /") && !beforeApp.contains(" -") {
+                let afterApp = lowerLine[appRange.upperBound...]
+                let flagIndex = afterApp.range(of: " -")?.lowerBound
+                let pathArgIndex = afterApp.range(of: " /")?.lowerBound
+                let stopIndex: String.Index
+                switch (flagIndex, pathArgIndex) {
+                case let (a?, b?): stopIndex = min(a, b)
+                case let (a?, nil): stopIndex = a
+                case let (nil, b?): stopIndex = b
+                case (nil, nil): stopIndex = lowerLine.endIndex
+                }
+                let execPortion = String(lowerLine[..<stopIndex]).trimmingCharacters(in: .whitespaces)
+                let remainder = String(lowerLine[stopIndex...]).trimmingCharacters(in: .whitespaces)
+                let execBasename = basename(of: execPortion)
+                var appBinaryBasename: String? = nil
+                if let macOSRange = execPortion.range(of: "/contents/macos/", options: .backwards) {
+                    let tail = execPortion[macOSRange.upperBound...]
+                    if let firstToken = tail.split(whereSeparator: \.isWhitespace).first {
+                        appBinaryBasename = String(firstToken)
+                    }
+                }
+                return ParsedProcessLine(
+                    execPortion: execPortion,
+                    execBasename: execBasename,
+                    appBinaryBasename: appBinaryBasename,
+                    remainder: remainder
+                )
+            }
+        }
+
+        let execPortion: String
+        let remainder: String
+        if let spaceIdx = lowerLine.firstIndex(where: \.isWhitespace) {
+            execPortion = String(lowerLine[..<spaceIdx])
+            remainder = String(lowerLine[spaceIdx...]).trimmingCharacters(in: .whitespaces)
+        } else {
+            execPortion = lowerLine
+            remainder = ""
+        }
+        return ParsedProcessLine(
+            execPortion: execPortion,
+            execBasename: basename(of: execPortion),
+            appBinaryBasename: nil,
+            remainder: remainder
+        )
+    }
+
+    private static func basename(of path: String) -> String {
+        if let slash = path.lastIndex(of: "/") {
+            return String(path[path.index(after: slash)...])
+        }
+        return path
+    }
+
+    private static func isKnownRunner(_ basename: String) -> Bool {
+        if ["node", "nodejs", "bun", "deno", "npx", "tsx", "python", "python3", "uv", "uvx", "pipx"].contains(basename) {
+            return true
+        }
+        if basename.hasPrefix("python3.") {
+            return true
+        }
+        if basename.hasPrefix("node"), basename.count > 4, basename.dropFirst(4).allSatisfy(\.isNumber) {
+            return true
+        }
+        return false
+    }
+
+    private static func firstScriptToken(in remainder: String) -> String? {
+        let tokens = remainder.split(whereSeparator: \.isWhitespace).map(String.init)
+        for token in tokens {
+            if token == "-m" || token == "-c" || token == "-e" {
+                return nil
+            }
+            if !token.hasPrefix("-") {
+                return token
+            }
+        }
+        return nil
+    }
+
+    private static func stripKnownScriptExtension(_ name: String) -> String {
+        for ext in [".js", ".mjs", ".cjs", ".ts", ".py"] {
+            if name.hasSuffix(ext) {
+                return String(name.dropLast(ext.count))
+            }
+        }
+        return name
+    }
+
+    private static func matches(lowerPattern: String, line: ParsedProcessLine) -> Bool {
+        if lowerPattern.contains("/") {
+            if lowerPattern.hasPrefix("/") {
+                if line.execPortion.contains(lowerPattern) {
+                    return true
+                }
+                if isKnownRunner(line.execBasename), let script = firstScriptToken(in: line.remainder) {
+                    return script.hasSuffix(lowerPattern)
+                        || script.contains(lowerPattern + "/")
+                        || script.contains(lowerPattern + ".")
+                }
+                return false
+            } else {
+                // Scoped package / sub-path fragment (e.g. "@anthropic-ai/claude-code")
+                if line.execPortion.contains(lowerPattern) {
+                    return true
+                }
+                if isKnownRunner(line.execBasename), let script = firstScriptToken(in: line.remainder) {
+                    return script.contains(lowerPattern)
+                }
+                return false
+            }
+        }
+
+        // Subcommand pattern (e.g. "codex exec")
+        if lowerPattern.contains(" ") {
+            let parts = lowerPattern.split(whereSeparator: \.isWhitespace).map(String.init)
+            guard parts.count == 2 else { return false }
+            let cmd = parts[0]
+            let subcmd = parts[1]
+            let remTokens = line.remainder.split(whereSeparator: \.isWhitespace).map(String.init)
+            if line.execBasename == cmd || line.appBinaryBasename == cmd {
+                return remTokens.first == subcmd
+            }
+            if isKnownRunner(line.execBasename), let scriptIdx = remTokens.firstIndex(where: { !$0.hasPrefix("-") }) {
+                let scriptName = stripKnownScriptExtension(basename(of: remTokens[scriptIdx]))
+                if scriptName == cmd, scriptIdx + 1 < remTokens.count {
+                    return remTokens[scriptIdx + 1] == subcmd
+                }
+            }
+            return false
+        }
+
+        // Bare-word pattern: match executable basename or explicit CLI runner invocation only.
+        if line.execBasename == lowerPattern || line.appBinaryBasename == lowerPattern {
+            return true
+        }
+        if (lowerPattern.contains(".") || lowerPattern == "codeium-language-server"),
+           line.execPortion.contains(lowerPattern) {
+            return true
+        }
+        if isKnownRunner(line.execBasename) {
+            let remTokens = line.remainder.split(whereSeparator: \.isWhitespace).map(String.init)
+            for idx in remTokens.indices where remTokens[idx] == "-m" {
+                if idx + 1 < remTokens.count {
+                    let mod = remTokens[idx + 1]
+                    if mod == lowerPattern || mod.hasPrefix(lowerPattern + ".") {
                         return true
                     }
-                } else {
-                    let regexPattern = "\\b" + NSRegularExpression.escapedPattern(for: lowerPattern) + "\\b"
-                    if let regex = try? NSRegularExpression(pattern: regexPattern, options: [.caseInsensitive]) {
-                        let range = NSRange(lowerLine.startIndex..<lowerLine.endIndex, in: lowerLine)
-                        if regex.firstMatch(in: lowerLine, options: [], range: range) != nil {
-                            return true
-                        }
-                    }
+                }
+            }
+            if let script = firstScriptToken(in: line.remainder) {
+                let scriptName = stripKnownScriptExtension(basename(of: script))
+                if scriptName == lowerPattern {
+                    return true
+                }
+                if script.contains("/node_modules/")
+                    && (script.contains("/" + lowerPattern + "/") || script.hasSuffix("/" + lowerPattern)) {
+                    return true
                 }
             }
         }
@@ -80,15 +276,18 @@ public struct SystemProcessChecker: ProcessChecking {
 }
 
 public protocol TrashPerforming: Sendable {
-    func trashItem(at url: URL) throws
+    @discardableResult
+    func trashItem(at url: URL) throws -> URL?
 }
 
 public struct FileManagerTrash: TrashPerforming {
     public init() {}
 
-    public func trashItem(at url: URL) throws {
+    @discardableResult
+    public func trashItem(at url: URL) throws -> URL? {
         var resulting: NSURL?
         try FileManager.default.trashItem(at: url, resultingItemURL: &resulting)
+        return resulting as URL?
     }
 }
 
@@ -102,13 +301,15 @@ public struct DirectoryTrash: TrashPerforming {
         self.fileManager = fileManager
     }
 
-    public func trashItem(at url: URL) throws {
+    @discardableResult
+    public func trashItem(at url: URL) throws -> URL? {
         try fileManager.createDirectory(at: trashDirectory, withIntermediateDirectories: true)
         let dest = trashDirectory.appendingPathComponent(url.lastPathComponent)
         if fileManager.fileExists(atPath: dest.path) {
             try fileManager.removeItem(at: dest)
         }
         try fileManager.moveItem(at: url, to: dest)
+        return dest
     }
 }
 
@@ -169,7 +370,7 @@ public struct TrashCleaner: Sendable {
             let hasAncestorInSelection = selectedPaths.contains { parent in
                 parent != itemStd && itemStd.hasPrefix(parent + "/")
             }
-            let entry = ReceiptEntry(
+            var entry = ReceiptEntry(
                 path: item.path,
                 toolId: item.toolId,
                 type: item.classification.type,
@@ -177,7 +378,8 @@ public struct TrashCleaner: Sendable {
                 bytes: item.bytes,
                 timestamp: now,
                 deletionCostZH: item.classification.deletionCostZH,
-                deletionCostEN: item.classification.deletionCostEN
+                deletionCostEN: item.classification.deletionCostEN,
+                trashedPath: nil
             )
             if hasAncestorInSelection {
                 // Ancestor directory was also selected and trashed, which trashes this item too.
@@ -196,11 +398,13 @@ public struct TrashCleaner: Sendable {
             }
             // Re-check after existence: broken symlinks resolve differently once present.
             try ensureInsideHome(item.path)
+            let trashedURL: URL?
             do {
-                try trash.trashItem(at: url)
+                trashedURL = try trash.trashItem(at: url)
             } catch {
                 throw CacheLensError.trashFailed(item.path)
             }
+            entry.trashedPath = trashedURL?.path
             do {
                 try receipts.append(entry)
             } catch {
@@ -211,6 +415,54 @@ public struct TrashCleaner: Sendable {
         return written
     }
 
+    @discardableResult
+    public func restore(entry: ReceiptEntry, allowedTrashRoot: URL? = nil) throws -> URL {
+        guard let rawTrashedPath = entry.trashedPath, !rawTrashedPath.isEmpty else {
+            throw CacheLensError.restoreSourceMissing(entry.path)
+        }
+
+        switch processes.state(for: entry.toolId) {
+        case .running:
+            throw CacheLensError.processRunning(entry.toolId, entry.path)
+        case .unknown:
+            throw CacheLensError.processStateUnknown(entry.toolId, entry.path)
+        case .notRunning:
+            break
+        }
+
+        let trashRoot = (allowedTrashRoot ?? homeURL.appendingPathComponent(".Trash", isDirectory: true))
+            .standardizedFileURL
+            .resolvingSymlinksInPath()
+        let trashedURL = URL(fileURLWithPath: rawTrashedPath)
+            .standardizedFileURL
+            .resolvingSymlinksInPath()
+        let trashRootPath = trashRoot.path
+        let trashPrefix = trashRootPath == "/" ? "/" : trashRootPath + "/"
+        guard trashedURL.path != trashRootPath && trashedURL.path.hasPrefix(trashPrefix) else {
+            throw CacheLensError.restoreOutsideTrash(rawTrashedPath)
+        }
+
+        guard fileManager.fileExists(atPath: trashedURL.path) else {
+            throw CacheLensError.restoreSourceMissing(trashedURL.path)
+        }
+
+        try ensureDestinationInsideHome(entry.path)
+
+        let destURL = URL(fileURLWithPath: entry.path).standardizedFileURL
+        if fileManager.fileExists(atPath: destURL.path)
+            || (try? fileManager.attributesOfItem(atPath: destURL.path)) != nil {
+            throw CacheLensError.restoreDestinationExists(entry.path)
+        }
+
+        do {
+            try fileManager.createDirectory(at: destURL.deletingLastPathComponent(), withIntermediateDirectories: true)
+            try fileManager.moveItem(at: trashedURL, to: destURL)
+            return destURL
+        } catch {
+            throw CacheLensError.restoreFailed(entry.path)
+        }
+    }
+
     /// Fail closed: resolved target (symlink / ..) must stay under configured home.
     private func ensureInsideHome(_ path: String) throws {
         let resolved = URL(fileURLWithPath: path).standardizedFileURL.resolvingSymlinksInPath()
@@ -218,6 +470,28 @@ public struct TrashCleaner: Sendable {
         let resolvedPath = resolved.path
         let homePath = home.path
         guard resolvedPath == homePath || resolvedPath.hasPrefix(homePath + "/") else {
+            throw CacheLensError.pathOutsideHome(path)
+        }
+    }
+
+    /// Fail closed for restore destinations whose parent directories may not exist yet.
+    private func ensureDestinationInsideHome(_ path: String) throws {
+        let home = homeURL.standardizedFileURL.resolvingSymlinksInPath()
+        let homePath = home.path
+        let destResolved = URL(fileURLWithPath: path).standardizedFileURL.resolvingSymlinksInPath()
+        guard destResolved.path != homePath && destResolved.path.hasPrefix(homePath + "/") else {
+            throw CacheLensError.pathOutsideHome(path)
+        }
+        let parentURL = URL(fileURLWithPath: path).standardizedFileURL.deletingLastPathComponent()
+        try ensureInsideHome(parentURL.path)
+
+        // Walk up to the deepest existing ancestor to ensure no intermediate symlink escapes home.
+        var cursor = parentURL
+        while cursor.path != "/" && !fileManager.fileExists(atPath: cursor.path) {
+            cursor = cursor.deletingLastPathComponent()
+        }
+        let cursorResolved = cursor.standardizedFileURL.resolvingSymlinksInPath()
+        guard cursorResolved.path == homePath || cursorResolved.path.hasPrefix(homePath + "/") else {
             throw CacheLensError.pathOutsideHome(path)
         }
     }

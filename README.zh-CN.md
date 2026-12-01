@@ -41,8 +41,16 @@
 - **失效即降级（Fail-Closed）**：每条 `Safe` 规则都绑定 `verifiedAgainst`（`verifiedAt` + `layoutMarkers`）。一旦 AI 工具升级导致目录结构漂移，CacheLens 自动将其降级为 **Review**，绝不盲目猜测。
 - **默认进废纸篓 + 本地审计回执**：底层仅调用 `FileManager.trashItem`（无 `rm -rf` 路径）。每次清理都会在 `~/Library/Application Support/CacheLens/receipts/` 写入结构化 JSONL 回执。
 - **进程互锁与清理前二次预检（TOCTOU）**：所属工具仍在运行、进程状态未知或扫描后磁盘状态发生变化时，直接拒绝清理。
-- **内置 `cachelens` 命令行工具**：终端直接输入 `cachelens` 即可输出彩色空间雷达，支持 `--json` 与 `--dry-run`。
+- **内置 `cachelens` 命令行工具**：终端直接输入 `cachelens` 即可输出彩色空间雷达，支持 `--json`、`--dry-run`、扫描筛选与 `restore`。
 - **100% 本地运行、零网络权限**：源码无 `URLSession`、无埋点 SDK、不上传任何路径或文件名。
+
+### v0.4.0
+
+- **废纸篓原路还原**：回执页的 **原路还原** 按回执记录的原始路径，把项目从废纸篓移回去。命令行等价于 `cachelens restore --path <原始路径>`。还原失败即关闭：所属工具正在运行或进程状态未知时拒绝；废纸篓路径必须位于 `~/.Trash` 内；目标路径解析后必须落在用户主目录内；目标已存在则不覆盖。
+- **本地扫描增量**：完整扫描把体积快照写到 `~/Library/Application Support/CacheLens/last-scan.json`（仅本地、离线）。下次扫描在雷达卡片、审计条目，以及 CLI 可读终端输出（摘要、雷达、明细）中标出字节增减。新发现的路径不会被算成增长。带筛选条件的 CLI 扫描不会覆盖这份快照。`--json` 仍只输出扫描结果本身。
+- **审计体验**：搜索匹配路径、工具、类型或删除代价。快捷筛选为 **超过 30 天** 与 **大于 100 MB**。排序支持体积从大到小、最久未修改、最近修改。条目可显示 `mtime` 徽章（`yyyy-MM-dd`，距今天数）。工具筛选芯片可横向滚动。雷达与审计在扫描完成、清理之前，为正在运行的所属工具显示 **运行中** 徽章。回执页 **复制回执 Markdown** 把本地回执表复制到剪贴板。
+- **CLI 扫描筛选**：`cachelens scan` 支持 `--tool`、`--risk`（`safe|review|protect`）、`--min-size`（MB）与 `--stale-days`。
+- **只读 Agent Skill**：[`docs/skills/cachelens-audit/SKILL.md`](docs/skills/cachelens-audit/SKILL.md) 只允许代理运行 `cachelens scan --json` 与 `cachelens rules verify --json`，禁止 `cachelens clean`、删除或移动文件，以及读取凭据内容。
 
 <p align="center">
   <img src="docs/design/screenshots/zh-audit.png" alt="CacheLens 审计视图" width="760" />
@@ -89,11 +97,17 @@ cachelens
 cachelens scan
 cachelens scan --json
 
+# 按条件筛选。带筛选的扫描不会覆盖 last-scan.json。
+cachelens scan --tool cursor --risk review --min-size 100 --stale-days 30
+
 # 预检演练（校验进程锁、保护清单与目录标记，不移动文件）
 cachelens clean --path "/path/to/cache" --dry-run
 
 # 将已验证项目安全移入 macOS 废纸篓
 cachelens clean --path "/path/to/cache"
+
+# 从废纸篓按原始路径原路还原
+cachelens restore --path "/path/to/cache"
 
 # 核验内置 Safe 规则与本机实际目录布局是否发生漂移
 cachelens rules verify
